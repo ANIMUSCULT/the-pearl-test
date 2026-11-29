@@ -106,7 +106,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 #card #cardguide{margin-top:10px;font-size:14px;color:#2a1740;background:transparent;border:1px solid rgba(42,23,64,.4)}
 @media (max-width:560px){ #hint.step b{font-size:17px} #hint.step span{font-size:14.5px} #hint.step small{font-size:13px} }
 #worlds{position:fixed;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;
-  opacity:0;pointer-events:none;transition:opacity 1.2s;padding:0 16px;flex-wrap:wrap}
+  opacity:0;pointer-events:none;transition:opacity 1.2s;padding:6px 16px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+#worlds::-webkit-scrollbar{display:none}
+#worlds::before,#worlds::after{content:'';margin:auto}
+#worlds button{flex:none;white-space:nowrap}
 #worlds.show{opacity:1;pointer-events:auto}
 #worlds button{font:inherit;font-size:16px;letter-spacing:.14em;color:var(--dim);background:rgba(10,4,12,.55);border:1px solid rgba(255,255,255,.18);
   padding:7px 12px 6px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-transform:uppercase}
@@ -170,6 +174,12 @@ const WORLDS = [
   { name:'HYPNOTOAD', voice:'veil', vname:'VEIL', bg:'bg3', pearl:'p3', bed:'bed3', key:'D♯', root:51, bass:39, bpm:130, kit:3, slit:true, hue:[70,255,150],  hue2:[220,255,120], kick:[0,6,16,26,28] },
   { name:'HEY GOD', voice:'stab', vname:'STAB',    bg:'bg4', pearl:'p4', bed:'hit-heygod', hit:true, bars:16, key:'B',  root:47, bass:35, bpm:129.27, kit:4, hue:[190,215,255], hue2:[255,60,80],   kick:[0,10,16,22] },
   { name:'HEY MOON', voice:'dust', vname:'CHIME',   bg:'bg5', pearl:'p5', bed:'bed5', key:'B',  root:47, bass:35, bpm:122, kit:1, hue:[255,160,225], hue2:[160,220,255], kick:[0,6,10,16,26] },
+  // keys below are measured by machine, not confirmed by ear
+  { name:'HIS CROWN', voice:'bell', vname:'BELL', bg:'bg6', pearl:'p6', bed:'hit-hiscrown', hit:true, bars:32, key:'A', root:45, bass:33, bpm:160.01, kit:2, slit:true, hue:[255,70,80], hue2:[255,200,225], kick:[0,10,16,26] },
+  { name:'SIX SEVEN', voice:'dust', vname:'CHIME', bg:'bg7', pearl:'p7', bed:'hit-sixseven', hit:true, bars:32, key:'A', root:45, bass:33, bpm:165.98, kit:1, hue:[205,180,255], hue2:[255,205,230], kick:[0,6,16,26] },
+  { name:'OH NO!', voice:'stab', vname:'STAB', bg:'bg8', pearl:'p8', bed:'hit-ohno', hit:true, bars:32, key:'B', root:47, bass:35, bpm:183.96, kit:4, hue:[255,95,70], hue2:[225,230,255], kick:[0,6,16,22,26] },
+  { name:'MIDNIGHT SHOCKER', voice:'veil', vname:'VEIL', bg:'bg9', pearl:'p9', bed:'hit-midnight', hit:true, bars:16, key:'A', root:45, bass:33, bpm:119.98, kit:3, hue:[80,215,200], hue2:[255,130,90], kick:[0,10,16,22] },
+  { name:'WIGGLE SQUISHY', voice:'glass', vname:'GLASS', bg:'bg10', pearl:'p10', bed:'hit-wiggle', hit:true, bars:32, key:'D♯', root:51, bass:39, bpm:133.09, kit:2, hue:[120,255,175], hue2:[255,90,205], kick:[0,6,16,26,28] },
 ];
 const LAYERS = [
   { id:'hum', rite:'THE STATIC',   name:'THE HUM', rune:'ᚺ' },
@@ -309,8 +319,7 @@ async function initAudio(){
   ];
   for(let i=1;i<=4;i++) for(const n of ['kick','snare','hat','ohat','clap','shutter']) jobs.push(loadBuf(n+i,`media/a/kit/${n}_${i}.wav`));
   await Promise.all(jobs);
-  // the rest of the beds in the background
-  WORLDS.forEach(w=>loadBuf(w.bed,bedUrl(w)).catch(()=>{}));
+  // the other worlds' songs load when you first visit them (ten songs at once is too heavy for a phone)
   const p = ac.createBufferSource(); p.buffer=buf.purr; p.loop=true; p.connect(purrGain); p.start();
   startDrone(); startBed(); setTempo();
   nextTime = ac.currentTime+.1; step=0; newRolls();
@@ -536,7 +545,7 @@ function osd(){
   const W=WORLDS[world];
   $('chn').textContent = String(world+1).padStart(2,'0'); $('chname').textContent = W.name; $('bpm').textContent = Math.round(W.bpm*tempoMul)+' BPM'+(Math.abs(tempoMul-1)>.005?' ×'+tempoMul.toFixed(2):'')+' · '+W.key+' MIN · '+W.vname;
   document.documentElement.style.setProperty('--hue',`rgb(${W.hue})`);
-  WORLDS.forEach((w,i)=>{ const b=$('w'+i); if(b) b.classList.toggle('on',i===world); });
+  WORLDS.forEach((w,i)=>{ const b=$('w'+i); if(b){ b.classList.toggle('on',i===world); if(i===world && b.scrollIntoView) b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); } });
 }
 let bgFlip=false;
 function setWorld(i,first){
@@ -1006,7 +1015,7 @@ cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{ if(e.code==='Space'){ if(!$('door').hidden) return; e.preventDefault(); if(!ready) wake(); else { noteAt(P.cx+rand(-1,1)*P.R*.6,P.cy+rand(-1,1)*P.R*.8,.6); burst(P.cx,P.cy,20,P.R*.5,false); feed(1);} }
   if(e.code==='KeyM') setMute(!isMuted);
   if(e.code==='KeyR' && ready){ rec?recStop():recStart(); }
-  const n=+e.key; if(ready && n>=1 && n<=WORLDS.length && n-1!==world) setWorld(n-1); });
+  const n=e.key==='0'?10:+e.key; if(ready && n>=1 && n<=WORLDS.length && n-1!==world) setWorld(n-1); });
 document.addEventListener('visibilitychange',()=>{ if(ac && !rec){ document.hidden?ac.suspend():ac.resume(); } });
 
 /* ================= RECORD A JAM ================= */
