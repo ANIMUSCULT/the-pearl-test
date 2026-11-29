@@ -111,6 +111,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 #worlds button{font:inherit;font-size:16px;letter-spacing:.14em;color:var(--dim);background:rgba(10,4,12,.55);border:1px solid rgba(255,255,255,.18);
   padding:7px 12px 6px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-transform:uppercase}
 #worlds button.on{color:#fff;border-color:var(--hue);box-shadow:0 0 14px -2px var(--hue), inset 0 0 12px -6px var(--hue)}
+#worlds #formb{color:#2a1740;background:#f6eef4;border-color:#fff;box-shadow:0 0 16px -4px #fff}
+#worlds #formb[hidden]{display:none}
 #worlds button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (max-width:560px){ #hint{font-size:18px;letter-spacing:.1em;border-radius:18px} .osd{font-size:15px} #worlds button{font-size:14px;padding:6px 9px 5px} #say{bottom:calc(100px + env(safe-area-inset-bottom))} }
 </style>
@@ -123,14 +125,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 <div class="osd" id="brand"><b>THE PEARL</b> <span>HALF HUMAN · <span id="form">EGG</span></span></div>
 <div class="osd" id="chan">CH <span id="chn">00</span> <i id="chname">ASLEEP</i><br><span id="bpm">— BPM</span></div>
 <div id="ctl"><input id="vol" type="range" min="0" max="100" value="80" aria-label="Volume"><button id="rec" aria-pressed="false">REC</button><button id="mute" aria-pressed="false">MUTE</button><button id="sleep" title="Tap: dream quietly. Hold: start over as an egg.">SLEEP</button><button id="help" aria-label="How to play">?</button></div>
-<div id="say"><div id="stage">&nbsp;</div><div id="hint">tap the pearl to begin</div><button id="skip" hidden>skip the guide</button></div>
+<div id="say"><div id="stage">&nbsp;</div><div id="hint">tap it to begin</div><button id="skip" hidden>skip the guide</button></div>
 <div id="worlds"></div>
 <div id="door" hidden role="dialog" aria-label="Welcome to The Pearl"><div>
 <h1>THE PEARL</h1>
-<p>A toy you touch that slowly turns into a song.</p>
+<p>An egg you touch that slowly turns into a song.</p>
 <ol>
-<li><i>1</i><div><b>Tap the pearl.</b><span>Every tap plays a note.</span></div></li>
-<li><i>2</i><div><b>Keep playing it.</b><span>A ring around the pearl fills up. Each time it is full, a new sound wakes up and joins in. There are 7.</span></div></li>
+<li><i>1</i><div><b>Tap the egg.</b><span>Every tap plays a note.</span></div></li>
+<li><i>2</i><div><b>Keep playing it.</b><span>A ring around it fills up. Each time it is full, a new sound wakes up and the egg cracks. Wake all 7 and it hatches.</span></div></li>
 <li><i>3</i><div><b>Play with what appears.</b><span>Little moons, drums in the dark, new worlds. The guide shows you each one, one step at a time.</span></div></li>
 </ol>
 <p class="snd">Turn your sound on. Headphones are best.</p>
@@ -146,6 +148,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 <dt>Tap the dark around it</dt><dd>Drums. Below is the kick, above is the snare, the sides are hats.</dd>
 <dt>Hold the dark, then let go</dt><dd>The drums choke, then drop back in.</dd>
 <dt>The little moons</dt><dd>One for each sound. Tap to switch it off, hold to change it.</dd>
+<dt>The egg and the eye</dt><dd>It starts as an egg. Wake all 7 sounds and it hatches into the pearl. Keep feeding it and it opens its eye: the eye watches your finger, and holding its gaze opens the song up. The EYE button at the bottom switches between eye and pearl.</dd>
 <dt>The outer pearls</dt><dd>They appear after everything is awake. The three big ones remove the low, middle or high part of the song. The eight small ones replay pieces of it; hold one to stutter.</dd>
 <dt>The names at the bottom</dt><dd>Worlds. Each has its own song, key, speed and voice.</dd>
 <dt>REC · MUTE · SLEEP</dt><dd>REC saves what you play. SLEEP lets it dream quietly; tap WAKE to bring the beat back.</dd>
@@ -163,8 +166,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 // root = MIDI note of the bed loop's key (measured from the loop). All five sit in minor.
 const WORLDS = [
   { name:'BLOOD MOON', voice:'bell', vname:'BELL',   bg:'bg1', pearl:'p1', bed:'hit-bloodmoon', hit:true, bars:32, key:'B',  root:47, bass:35, bpm:177.96, kit:1, hue:[255,42,85],   hue2:[255,150,190], kick:[0,10,16,26] },
-  { name:'OUIJA CAT', voice:'glass', vname:'GLASS',   bg:'bg2', pearl:'p2', bed:'hit-noir', hit:true, bars:32, key:'C', root:48, bass:36, bpm:184, kit:2, hue:[90,240,220],  hue2:[255,90,170],  kick:[0,6,16,26] },
-  { name:'HYPNOTOAD', voice:'veil', vname:'VEIL', bg:'bg3', pearl:'p3', bed:'bed3', key:'D♯', root:51, bass:39, bpm:130, kit:3, hue:[70,255,150],  hue2:[220,255,120], kick:[0,6,16,26,28] },
+  { name:'OUIJA CAT', voice:'glass', vname:'GLASS',   bg:'bg2', pearl:'p2', bed:'hit-noir', hit:true, bars:32, key:'C', root:48, bass:36, bpm:184, kit:2, slit:true, hue:[90,240,220],  hue2:[255,90,170],  kick:[0,6,16,26] },
+  { name:'HYPNOTOAD', voice:'veil', vname:'VEIL', bg:'bg3', pearl:'p3', bed:'bed3', key:'D♯', root:51, bass:39, bpm:130, kit:3, slit:true, hue:[70,255,150],  hue2:[220,255,120], kick:[0,6,16,26,28] },
   { name:'HEY GOD', voice:'stab', vname:'STAB',    bg:'bg4', pearl:'p4', bed:'hit-heygod', hit:true, bars:16, key:'B',  root:47, bass:35, bpm:129.27, kit:4, hue:[190,215,255], hue2:[255,60,80],   kick:[0,10,16,22] },
   { name:'HEY MOON', voice:'dust', vname:'CHIME',   bg:'bg5', pearl:'p5', bed:'bed5', key:'B',  root:47, bass:35, bpm:122, kit:1, hue:[255,160,225], hue2:[160,220,255], kick:[0,6,10,16,26] },
 ];
@@ -182,7 +185,7 @@ const ROMAN = ['I','II','III','IV','V','VI','VII'];
 const FORMS = ['EGG','WORM','WORM','WURM','WURM','WYRM','WYRM','KING WORM'];
 const LESSONS = [
   { id:'tap',      from:0, text:'Tap the pearl.', get:'It plays a note.' },
-  { id:'fill',     from:1, text:'Keep tapping the pearl. Watch the ring around it fill up.', get:'When the ring is full, a new sound wakes up. There are 7.', done:'The ring filled, so a new sound woke up. That is how it grows.' },
+  { id:'fill',     from:1, text:'Keep tapping the pearl. Watch the ring around it fill up.', get:'When the ring is full, a new sound wakes up and the egg cracks. 7 sounds and it hatches.', done:'The ring filled, so a new sound woke up and the egg cracked. 7 and it hatches.' },
   { id:'pitch',    from:1, text:'Tap the top of the pearl, then the bottom.', get:'Top plays high notes. Bottom plays low notes.' },
   { id:'stroke',   from:1, text:'Slide your finger up and down on the pearl.', get:'A run of notes, and the song inside opens up.' },
   { id:'hold',     from:1, text:'Press and hold the pearl. Do not let go.', get:'The note repeats in time with the beat.' },
@@ -192,6 +195,7 @@ const LESSONS = [
   { id:'darkHold', from:3, text:'Press and hold the dark, wait a moment, then let go.', get:'The drums go quiet, then drop back in.' },
   { id:'world',    from:4, text:'Tap another name at the bottom.', get:'A new world: different song, speed and video.' },
   { id:'band',     from:7, tier:2, text:'Tap one of the three big outer pearls.', get:'It takes away the low, middle or high part of the song.' },
+  { id:'form',     from:7, tier:2, text:'Tap EYE at the bottom.', get:'It closes back into a pearl. Tap again and the eye opens.' },
   { id:'chop',     from:7, tier:3, text:'Tap one of the small outer pearls. Hold it to stutter.', get:'It replays one piece of the song.' },
 ];
 const FIRST = LESSONS.filter(l=>!l.tier).length;
@@ -203,16 +207,17 @@ const lesson = () => guide ? LESSONS.find(l => !isDone(l) && stage >= l.from && 
 function learn(id){ if(learned[id]) return; const was = id==='fill' ? (guide?LESSONS[1]:null) : lesson(); learned[id]=1; try{ localStorage.setItem('pearl.learned',JSON.stringify(learned)); }catch(e){}
   const l=LESSONS.find(x=>x.id===id);
   if(guide && l && was===l){ say('✓ '+(l.done||l.get), 2200, 'ok'); } else if(performance.now()>sayUntil) refreshHint(); }
+const egg = t => hatched ? t : t.replace(/pearl/g,'egg');
 function setGuide(on){ guide=on; try{ on?localStorage.removeItem('pearl.guide'):localStorage.setItem('pearl.guide','off'); }catch(e){} refreshHint(); }
 function refreshHint(){
   const h=$('hint'); let t, l=null;
-  if(!ready) t = loading ? 'waking…' : 'tap the pearl to begin';
+  if(!ready) t = loading ? 'waking…' : 'tap it to begin';
   else if(rec) t = 'recording · press the red button again to save';
   else if(dreaming) t = 'dreaming · press wake to bring the beat back';
   else { l=lesson();
-    t = l ? '' : stage<LAYERS.length ? 'keep playing · when the ring is full, sound '+(stage+1)+' of 7 wakes' : tier<3 ? 'all 7 are awake · keep playing, more is hiding' : 'everything is awake · play'; }
+    t = l ? '' : stage===LAYERS.length-1 ? 'keep playing · one more sound and it hatches' : stage<LAYERS.length ? 'keep playing · when the ring is full, sound '+(stage+1)+' of 7 wakes' : tier<3 ? 'all 7 are awake · keep playing, more is hiding' : 'everything is awake · play'; }
   h.className = l ? 'step' : '';
-  if(l){ const n=LESSONS.indexOf(l)+1; h.innerHTML = '<small>'+(l.tier?'NEW':'STEP '+n+' OF '+FIRST)+'</small><b>'+l.text+'</b><span>→ '+l.get+'</span>'; }
+  if(l){ const n=LESSONS.indexOf(l)+1; h.innerHTML = '<small>'+(l.tier?'NEW':'STEP '+n+' OF '+FIRST)+'</small><b>'+egg(l.text)+'</b><span>→ '+l.get+'</span>'; }
   else h.textContent = t;
   $('skip').hidden = !l || !!l.tier;
 }
@@ -233,7 +238,8 @@ let tier = 1;                      // 1 = the seven moons · 2 = the song splits
 const bandOff = {};
 // The pearl remembers you: how awake it is, which world, which sounds, what was hushed.
 let saved = null; try{ saved = JSON.parse(localStorage.getItem('pearl.state')||'null'); }catch(e){}
-function save(){ try{ localStorage.setItem('pearl.state', JSON.stringify({stage,world,vari,muted,tempoMul,tier,bandOff,at:Date.now()})); }catch(e){} }
+let hatched=false, formNow='pearl', hatchT=-1, hatchFly=1, flash=0; const shards=[];
+function save(){ try{ localStorage.setItem('pearl.state', JSON.stringify({stage,world,vari,muted,tempoMul,tier,bandOff,form:formNow,at:Date.now()})); }catch(e){} }
 // slowing a song world down also lowers its pitch, like a slowdance cut; everything else retunes to follow
 const tune = () => WORLDS[world].hit ? 12*Math.log2(tempoMul) : 0;
 const OSD = "'VT323','Menlo','Courier New',monospace";
@@ -481,11 +487,11 @@ function feed(a){
 function unlock(){
   stage++; const L=LAYERS[stage-1], t=ac.currentTime;
   if(L.id==='hum'){ bedGain.gain.setTargetAtTime(.9,t,2.2); droneGain.gain.setTargetAtTime(.5,t,2.5); hit('breath',t,{gain:.5,dest:verb}); }
-  if(L.id==='choir') startChoir();
+  if(L.id==='choir'){ startChoir(); if(!hatched){ hatchT=0; const h=t+1; hit('kick'+kv('kick'),h,{gain:1,dest:drumBus}); hit('ohat'+kv('perc'),h,{gain:.8,dest:verb}); sub808(h,0,.9,.9); six(h+stepDur*4,.6); } }
   // a small rite each time: rising bells + bloom
   const W=WORLDS[world]; [0,2,4,5+Math.min(stage,5)].forEach((d,i)=>voice(mtof(tune()+W.root+12+SCALE[d]),t+i*.09,.45,(i-1.5)*.4,.8));
   burst(P.cx,P.cy,reduceMotion?40:150,P.R*1.1,true); ring(P.cx,P.cy,P.R,1);
-  $('stage').innerHTML = ROMAN[stage-1]+' · '+L.rite+'<small>'+L.name+' wakes</small>'; $('form').textContent = FORMS[stage]; $('stage').classList.add('show');
+  $('stage').innerHTML = ROMAN[stage-1]+' · '+L.rite+'<small>'+(hatchT>=0?'the egg hatches':L.name+' wakes')+'</small>'; $('form').textContent = FORMS[stage]; $('stage').classList.add('show');
   clearTimeout(unlock._t); unlock._t=setTimeout(()=>$('stage').classList.remove('show'),3800);
   if(stage===2 && !learned.fill) learn('fill'); else if(performance.now()>sayUntil) refreshHint();
   $('films').style.opacity = (.1 + .9*stage/LAYERS.length).toFixed(2);
@@ -497,9 +503,10 @@ function tierUp(quiet){
   const t=ac.currentTime, W=WORLDS[world];
   if(!quiet){ [0,4,7,9,7+tier].forEach((d,i)=>voice(mtof(tune()+W.root+12+SCALE[d]),t+i*.08,.45,(i-2)*.35,.9)); six(t+.5,.5);
     burst(P.cx,P.cy,reduceMotion?50:220,P.R*1.2,true); ring(P.cx,P.cy,P.R,1); ring(P.cx,P.cy,P.R*1.6,.8);
-    $('stage').innerHTML = (tier===2?'VIII · THE SPLIT':'IX · THE CHOPS')+'<small>'+(tier===2?'the song comes apart · low · mid · high':'eight pieces of the song to replay')+'</small>'; $('stage').classList.add('show');
+    $('stage').innerHTML = (tier===2?'VIII · THE SPLIT':'IX · THE CHOPS')+'<small>'+(tier===2?'it opens its eye · the song comes apart':'eight pieces of the song to replay')+'</small>'; $('stage').classList.add('show');
     clearTimeout(unlock._t); unlock._t=setTimeout(()=>$('stage').classList.remove('show'),4200); }
   $('form').textContent = '3 HEADED WORM GOD';
+  if(!quiet && tier===2){ formNow='eye'; eye.open=0; } formUI();
   refreshHint(); save();
 }
 function toggleBand(b){
@@ -520,15 +527,16 @@ function remember(){          // called once on waking, when a past visit left t
   Object.assign(vari, saved.vari||{}); Object.assign(muted, saved.muted||{});
   for(const L of LAYERS) lg[L.id].gain.value = muted[L.id]?0:1;
   if(droneGain) droneGain._f.frequency.value = HUMF[vr('hum')];
+  if(n>=LAYERS.length) hatched=true;
   stage = n-1; unlock();
-  if(n>=LAYERS.length && saved.tier>1){ tier=Math.min(3,saved.tier|0); Object.assign(bandOff,saved.bandOff||{}); for(const k in bandG) bandG[k].gain.value=bandOff[k]?0:1; tierUp(true); }
+  if(n>=LAYERS.length && saved.tier>1){ tier=Math.min(3,saved.tier|0); Object.assign(bandOff,saved.bandOff||{}); for(const k in bandG) bandG[k].gain.value=bandOff[k]?0:1; tierUp(true); formNow = saved.form==='pearl' ? 'pearl' : 'eye'; eye.open = 0; formUI(); }
   say('it remembers you');
 }
 function osd(){
   const W=WORLDS[world];
   $('chn').textContent = String(world+1).padStart(2,'0'); $('chname').textContent = W.name; $('bpm').textContent = Math.round(W.bpm*tempoMul)+' BPM'+(Math.abs(tempoMul-1)>.005?' ×'+tempoMul.toFixed(2):'')+' · '+W.key+' MIN · '+W.vname;
   document.documentElement.style.setProperty('--hue',`rgb(${W.hue})`);
-  [...$('worlds').children].forEach((b,i)=>b.classList.toggle('on',i===world));
+  WORLDS.forEach((w,i)=>{ const b=$('w'+i); if(b) b.classList.toggle('on',i===world); });
 }
 let bgFlip=false;
 function setWorld(i,first){
@@ -541,6 +549,7 @@ function setWorld(i,first){
   if(stage>0) osd();
   if(!first){ save(); learn('world'); }
 }
+{ const b=document.createElement('button'); b.id='formb'; b.hidden=true; b.addEventListener('click',e=>{ e.stopPropagation(); setForm(formNow==='eye'?'pearl':'eye'); }); $('worlds').appendChild(b); }
 WORLDS.forEach((w,i)=>{ const b=document.createElement('button'); b.textContent=w.name; b.id='w'+i; b.addEventListener('click',e=>{e.stopPropagation(); if(i!==world) setWorld(i);}); $('worlds').appendChild(b); });
 
 /* ================= VISUALS ================= */
@@ -570,6 +579,130 @@ let glitch=0, tears=[], filmKick=0, level=0, bgActive=null; const spots=[];
 function newTears(){ tears=[]; for(let i=0;i<4;i++) tears.push({y:Math.random(), h:rand(.008,.05), dx:rand(-1,1)}); }
 let last=performance.now(), T=0, wob=0, strokeSpeed=0, holding=null, cut=0;
 
+/* ================= EGG · HATCH · EYE ================= */
+function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const CRACKS = (()=>{ const r=rng(666), out=[]; for(let i=0;i<7;i++){ const a0=i/7*6.283+r()*.6, lines=[]; let x=Math.cos(a0)*.9, y=Math.sin(a0)*1.0, dir=Math.atan2(-y+(r()-.5)*.5,-x+(r()-.5)*.5); const main=[[x,y]];
+    const n=6+Math.floor(r()*3); for(let k=0;k<n;k++){ dir+=(r()-.5)*1.5; const l=.09+r()*.1; x+=Math.cos(dir)*l; y+=Math.sin(dir)*l; main.push([x,y]);
+      if(r()<.45){ let bx=x,by=y,bd=dir+(r()<.5?1:-1)*(.7+r()*.6); const br=[[bx,by]]; for(let q=0;q<2;q++){ bd+=(r()-.5)*.8; const bl=.06+r()*.08; bx+=Math.cos(bd)*bl; by+=Math.sin(bd)*bl; br.push([bx,by]); } lines.push(br); }
+      dir=dir*.6+Math.atan2(-y,-x)*.4; }
+    lines.unshift(main); out.push({lines,p:0}); } return out; })();
+const SPECK = (()=>{ const r=rng(13), o=[]; for(let i=0;i<70;i++) o.push([(r()-.5)*1.9,(r()-.5)*2.1,.006+r()*.016,.08+r()*.16]); return o; })();
+function eggPath(cx,cy,R){ g.beginPath(); g.moveTo(cx,cy-R*1.1); g.bezierCurveTo(cx+R*.6,cy-R*1.1,cx+R*.94,cy-R*.25,cx+R*.94,cy+R*.2); g.bezierCurveTo(cx+R*.94,cy+R*.76,cx+R*.52,cy+R*1.04,cx,cy+R*1.04);
+  g.bezierCurveTo(cx-R*.52,cy+R*1.04,cx-R*.94,cy+R*.76,cx-R*.94,cy+R*.2); g.bezierCurveTo(cx-R*.94,cy-R*.25,cx-R*.6,cy-R*1.1,cx,cy-R*1.1); g.closePath(); }
+function knock(t){ const o=ac.createOscillator(), v=ac.createGain(); o.type='triangle'; o.frequency.setValueAtTime(210,t); o.frequency.exponentialRampToValueAtTime(70,t+.06); v.gain.setValueAtTime(.3,t); v.gain.exponentialRampToValueAtTime(.001,t+.09); o.connect(v); v.connect(master); o.start(t); o.stop(t+.1); }
+function drawEgg(cx,cy,R,W,dt){
+  const [hr,hg,hb]=W.hue, hot=hatchT>=0?Math.min(1,hatchT):0, rm=reduceMotion?0:1;
+  const rock=rm*(Math.sin(T*17)*pulse.tap*.04 + Math.sin(T*43)*hot*.07) + wob*.25 + Math.sin(T*.9)*.012;
+  g.save(); g.translate(cx,cy+R); g.rotate(rock); g.translate(-cx,-(cy+R));
+  g.globalCompositeOperation='source-over'; eggPath(cx,cy,R); g.save(); g.clip();
+  let q=g.createRadialGradient(cx-R*.3,cy-R*.5,R*.05,cx,cy,R*1.15); q.addColorStop(0,'#fffdf8'); q.addColorStop(.45,'#f1e8e6'); q.addColorStop(.8,'#cdc1d0'); q.addColorStop(1,'#8a80a2'); g.fillStyle=q; g.fillRect(cx-R,cy-R*1.2,R*2,R*2.4);
+  for(const sp of SPECK){ g.fillStyle=`rgba(96,66,116,${sp[3]})`; g.beginPath(); g.arc(cx+sp[0]*R,cy+sp[1]*R,sp[2]*R,0,6.283); g.fill(); }
+  // what is inside glows through the shell
+  g.globalCompositeOperation='lighter'; const ia=.04+stage*.03+pulse.kick*.14+pulse.tap*.05+hot*.7;
+  q=g.createRadialGradient(cx,cy+R*.1,0,cx,cy+R*.1,R*1.05); q.addColorStop(0,`rgba(${hr},${hg},${hb},${ia})`); q.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=q; g.fillRect(cx-R,cy-R*1.2,R*2,R*2.4);
+  // cracks: one for every sound that is awake
+  g.lineCap='round'; g.lineJoin='round';
+  for(let i=0;i<CRACKS.length;i++){ const c=CRACKS[i]; if(i>=stage){ c.p=0; continue; } c.p=Math.min(1,c.p+dt*1.3);
+    const trace=()=>{ g.beginPath(); for(const ln of c.lines){ const n=Math.max(1,Math.ceil((ln.length-1)*c.p)); g.moveTo(cx+ln[0][0]*R,cy+ln[0][1]*R); for(let k=1;k<=n;k++) g.lineTo(cx+ln[k][0]*R,cy+ln[k][1]*R); } };
+    const ga=clamp(.3+pulse.kick*.5+level*.4+hot,0,1);
+    g.globalCompositeOperation='source-over'; trace(); g.strokeStyle='rgba(30,14,50,.85)'; g.lineWidth=R*.016; g.stroke();
+    g.globalCompositeOperation='lighter'; g.strokeStyle=`rgba(${hr},${hg},${hb},${ga*.8})`; g.lineWidth=R*(.035+hot*.05); g.stroke(); g.strokeStyle=`rgba(255,255,255,${ga})`; g.lineWidth=R*(.007+hot*.02); g.stroke(); }
+  g.globalCompositeOperation='source-over';
+  q=g.createRadialGradient(cx-R*.2,cy-R*.3,R*.3,cx,cy,R*1.12); q.addColorStop(0,'rgba(40,24,70,0)'); q.addColorStop(.75,'rgba(40,24,70,.12)'); q.addColorStop(1,'rgba(34,20,62,.5)'); g.fillStyle=q; g.fillRect(cx-R,cy-R*1.2,R*2,R*2.4);
+  g.save(); g.translate(cx-R*.32,cy-R*.56); g.rotate(-.5); g.scale(1,.55); q=g.createRadialGradient(0,0,0,0,0,R*.42); q.addColorStop(0,'rgba(255,255,255,.6)'); q.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=q; g.beginPath(); g.arc(0,0,R*.42,0,6.283); g.fill(); g.restore();
+  if(hot>0){ g.fillStyle=`rgba(255,255,255,${hot*hot*.8})`; g.fillRect(cx-R,cy-R*1.2,R*2,R*2.4); }
+  g.restore(); eggPath(cx,cy,R); g.strokeStyle=`rgba(255,255,255,${.45+pulse.snare*.3})`; g.lineWidth=R*.014; g.stroke();
+  g.restore();
+}
+function shatter(){
+  hatchT=-1; hatched=true; formNow='pearl'; flash=1; hatchFly=0; glitch=1; newTears();
+  const n=reduceMotion?10:34; for(let i=0;i<n;i++){ const a=i/n*6.283+rand(-.1,.1), sp=rand(160,560), s=P.R*rand(.07,.2), k=3+Math.floor(Math.random()*3), pts=[];
+    for(let j=0;j<k;j++){ const pa=j/k*6.283+rand(-.4,.4); pts.push([Math.cos(pa)*s*rand(.6,1),Math.sin(pa)*s*rand(.6,1)]); }
+    shards.push({x:P.cx+Math.cos(a)*P.R*rand(.3,.9),y:P.cy+Math.sin(a)*P.R*rand(.3,.9),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-140,rot:rand(0,6.283),spin:rand(-7,7),s,pts,life:rand(1.2,2.4)}); }
+  burst(P.cx,P.cy,reduceMotion?60:260,P.R,true); ring(P.cx,P.cy,P.R,1); ring(P.cx,P.cy,P.R*1.5,.9); ring(P.cx,P.cy,P.R*.6,.9); pulse.kick=1.6;
+  $('stage').innerHTML='HATCHED<small>the pearl is out · the shell became its moons</small>'; $('stage').classList.add('show'); clearTimeout(unlock._t); unlock._t=setTimeout(()=>$('stage').classList.remove('show'),4500);
+  refreshHint(); save();
+}
+const eye = { lx:0, ly:0, tx:0, ty:0, bt:-1, nextBlink:3, nextSac:0, open:0, pupil:.36, stare:0, flinch:0, lastSn:-9, icx:0, icy:0, pr:0, mouse:null,
+  veins:(()=>{ const r=rng(77), o=[]; for(let i=0;i<14;i++){ const a=r()*6.283; o.push({a, len:.25+r()*.4, bend:(r()-.5)*.5, fork:.4+r()*.4, fa:(r()-.5)*1.1}); } return o; })(),
+  fibers:(()=>{ const r=rng(5), o=[]; for(let i=0;i<96;i++) o.push({a:i/96*6.283+(r()-.5)*.05, len:.7+r()*.3, w:.5+r()*1.4, b:r(), light:r()<.55}); return o; })() };
+addEventListener('pointermove',e=>{ if(e.pointerType==='mouse') eye.mouse={x:e.clientX,y:e.clientY,t:T}; });
+function drawEye(cx,cy,R,W,dt,charge){
+  const [hr,hg,hb]=W.hue, [h2r,h2g,h2b]=W.hue2, pv=$('pv');
+  // where it looks: your finger first, then the mouse, then it wanders (and glances at the moons)
+  let held=null; for(const p of ptrs.values()){ if(p.x!=null){ held=p; break; } }
+  if(held){ eye.tx=(held.x-cx)/(R*1.5); eye.ty=(held.y-cy)/(R*1.5); }
+  else if(eye.mouse && T-eye.mouse.t<2.5){ eye.tx=(eye.mouse.x-cx)/(R*2.2); eye.ty=(eye.mouse.y-cy)/(R*2.2); }
+  else if(T>eye.nextSac){ const k=Math.random(), vis=sats.filter(s=>s.r>0);
+    if(k<.3){ eye.tx=rand(-.2,.2); eye.ty=rand(-.15,.15); } else if(k<.65 && vis.length){ const s=vis[Math.floor(Math.random()*vis.length)]; eye.tx=(s.x-cx)/(R*2); eye.ty=(s.y-cy)/(R*2); } else { eye.tx=rand(-.7,.7); eye.ty=rand(-.5,.5); }
+    eye.nextSac=T+rand(.5,2.4); }
+  if(dreaming){ eye.tx=Math.sin(T*.6)*.3; eye.ty=.25; }
+  { const m=Math.hypot(eye.tx,eye.ty); if(m>1){ eye.tx/=m; eye.ty/=m; } }
+  const k=Math.min(1,dt*(held?22:13)); eye.lx+=(eye.tx-eye.lx)*k; eye.ly+=(eye.ty-eye.ly)*k;
+  // staring: hold your finger on it and it holds your gaze; the song opens the longer you do
+  const staring = held && held.inside && !held.dark && performance.now()-held.t0>350;
+  eye.stare = staring ? Math.min(1,eye.stare+dt/2.4) : eye.stare*Math.pow(.04,dt); if(eye.stare>.02) cut=Math.max(cut,eye.stare*.95);
+  eye.flinch*=Math.pow(.01,dt); eye.open=Math.min(1,eye.open+dt/1.5);
+  // blink
+  if(T>eye.nextBlink && eye.bt<0 && !staring){ eye.bt=0; eye.nextBlink=T+rand(2.2,6.5); if(Math.random()<.2) eye.nextBlink=T+.35; }
+  let b=0; if(eye.bt>=0){ eye.bt+=dt; const t=eye.bt; b = t<.07 ? t/.07 : t<.11 ? 1 : t<.3 ? 1-(t-.11)/.19 : 0; if(t>=.3) eye.bt=-1; }
+  const eo=eye.open, ease=eo<1 ? 1-Math.pow(1-eo,3)*(1+Math.sin(eo*28)*.12*(1-eo)) : 1;
+  const base = dreaming ? .03+.1*Math.pow(Math.max(0,Math.sin(T*.37)),10) : .8 + eye.stare*.22 + pulse.kick*.05 - charge*.5 - eye.flinch*.4;
+  const o = clamp(base,0,1.05)*(1-b)*clamp(ease,0,1);
+  // pupil
+  const pt = clamp(.34 + pulse.kick*.11 + pulse.bass*.06 + eye.stare*.3 - level*.07 + (dreaming?.2:0) - eye.flinch*.16 + (1-eo)*.25, .15,.8);
+  eye.pupil += (pt-eye.pupil)*Math.min(1,dt*9);
+  const lm=Math.hypot(eye.lx,eye.ly), icx=cx+eye.lx*R*.36, icy=cy+eye.ly*R*.36, ir=R*.53*(1+pulse.tap*.025), pr=ir*eye.pupil*(1+Math.sin(T*2.3)*.012), ang=Math.atan2(eye.ly,eye.lx), sq=1-.26*lm*lm;
+  eye.icx=icx; eye.icy=icy; eye.pr=pr;
+  g.globalCompositeOperation='source-over';
+  g.save(); g.beginPath(); g.arc(cx,cy,R,0,6.283); g.clip();
+  // the white
+  let q=g.createRadialGradient(cx-R*.3,cy-R*.36,R*.04,cx,cy,R); q.addColorStop(0,'#ffffff'); q.addColorStop(.5,'#f4edf2'); q.addColorStop(.82,'#cfc4d8'); q.addColorStop(1,'#7d7498'); g.fillStyle=q; g.fillRect(cx-R,cy-R,R*2,R*2);
+  q=g.createRadialGradient(cx,cy,R*.55,cx,cy,R); q.addColorStop(0,`rgba(${hr},${hg},${hb},0)`); q.addColorStop(1,`rgba(${hr},${hg},${hb},${.2+level*.25+pulse.bass*.15})`); g.fillStyle=q; g.fillRect(cx-R,cy-R,R*2,R*2);
+  // veins: it gets bloodshot as it gets loud
+  { const va=clamp(.1+level*.5+pulse.kick*.12+eye.stare*.2,0,.75); g.lineCap='round'; g.strokeStyle=`rgba(${Math.min(255,hr+40)},${Math.round(hg*.35)},${Math.round(hb*.45)},${va})`;
+    for(const v of eye.veins){ const x0=cx+Math.cos(v.a)*R, y0=cy+Math.sin(v.a)*R, x1=cx+Math.cos(v.a+v.bend*.4)*R*(1-v.len), y1=cy+Math.sin(v.a+v.bend*.4)*R*(1-v.len), mx=cx+Math.cos(v.a+v.bend)*R*(1-v.len*.5), my=cy+Math.sin(v.a+v.bend)*R*(1-v.len*.5);
+      g.lineWidth=R*.008; g.beginPath(); g.moveTo(x0,y0); g.quadraticCurveTo(mx,my,x1,y1); g.stroke();
+      g.lineWidth=R*.005; g.beginPath(); g.moveTo(mx,my); g.lineTo(mx+Math.cos(v.a+3.14+v.fa)*R*v.len*v.fork*.5, my+Math.sin(v.a+3.14+v.fa)*R*v.len*v.fork*.5); g.stroke(); } }
+  // the iris: the film is its colour
+  g.save(); g.translate(icx,icy); g.rotate(ang); g.scale(sq,1); g.rotate(-ang);
+  q=g.createRadialGradient(0,0,ir*.9,0,0,ir*1.14); q.addColorStop(0,'rgba(30,14,50,.5)'); q.addColorStop(1,'rgba(30,14,50,0)'); g.fillStyle=q; g.beginPath(); g.arc(0,0,ir*1.14,0,6.283); g.fill();
+  g.save(); g.beginPath(); g.arc(0,0,ir,0,6.283); g.clip();
+  g.fillStyle='#140a22'; g.fillRect(-ir,-ir,ir*2,ir*2);
+  if(pv.readyState>=2){ const z=ir*2*1.3*(1+pulse.kick*.06+eye.stare*.25); g.save(); g.rotate(T*.06+wob); g.globalAlpha=.92; g.drawImage(pv,-z/2,-z/2,z,z); g.rotate(-T*.15); g.scale(-1,1); g.globalAlpha=.3; g.globalCompositeOperation='screen'; g.drawImage(pv,-z/2,-z/2,z,z); g.restore(); }
+  q=g.createRadialGradient(0,0,pr*.8,0,0,ir); q.addColorStop(0,`rgba(${h2r},${h2g},${h2b},.5)`); q.addColorStop(.5,`rgba(${hr},${hg},${hb},.3)`); q.addColorStop(.84,'rgba(20,8,40,.35)'); q.addColorStop(1,'rgba(8,3,18,.96)'); g.fillStyle=q; g.fillRect(-ir,-ir,ir*2,ir*2);
+  { const fr=T*.02+wob*.4, fl=.12+pulse.tap*.25+pulse.hat*.12; g.lineCap='butt';
+    for(const f of eye.fibers){ const a=f.a+fr, c=Math.cos(a), s2=Math.sin(a), r0=pr*1.02, r1=Math.max(r0,ir*f.len); g.strokeStyle = f.light ? `rgba(255,255,255,${(fl+f.b*.22).toFixed(3)})` : `rgba(10,4,24,${(.2+f.b*.3).toFixed(3)})`; g.lineWidth=ir*.013*f.w; g.beginPath(); g.moveTo(c*r0,s2*r0); g.lineTo(c*r1,s2*r1); g.stroke(); } }
+  g.globalCompositeOperation='lighter'; g.strokeStyle=`rgba(${h2r},${h2g},${h2b},${.3+pulse.snare*.45+pulse.tap*.3})`; g.lineWidth=ir*.035; g.beginPath(); g.arc(0,0,pr+ir*.06+(ir-pr)*.22,0,6.283); g.stroke();
+  g.globalCompositeOperation='source-over';
+  // the pupil: a slit in the cat and toad worlds
+  g.save(); if(W.slit) g.scale(clamp(.24+eye.stare*.55+pulse.kick*.3+(1-eo)*.5,.2,1),1.3);
+  q=g.createRadialGradient(0,0,0,0,0,pr*1.08); q.addColorStop(0,'#000'); q.addColorStop(.86,'#000'); q.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=q; g.beginPath(); g.arc(0,0,pr*1.08,0,6.283); g.fill();
+  g.globalCompositeOperation='lighter'; q=g.createRadialGradient(0,pr*.15,0,0,pr*.15,pr*.85); q.addColorStop(0,`rgba(${hr},${hg},${hb},${clamp(pulse.bass*.55+eye.stare*.4+pulse.kick*.12,0,.8)})`); q.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=q; g.beginPath(); g.arc(0,0,pr,0,6.283); g.fill();
+  g.restore(); g.restore(); g.restore();
+  g.globalCompositeOperation='source-over';
+  // roundness, wet highlights (they stay put while the iris moves)
+  q=g.createRadialGradient(cx-R*.2,cy-R*.26,R*.3,cx,cy,R); q.addColorStop(0,'rgba(40,24,70,0)'); q.addColorStop(.7,'rgba(40,24,70,.1)'); q.addColorStop(1,'rgba(34,20,62,.55)'); g.fillStyle=q; g.fillRect(cx-R,cy-R,R*2,R*2);
+  g.save(); g.translate(cx-R*.3+eye.lx*R*.04,cy-R*.4+eye.ly*R*.04); g.rotate(-.6); g.scale(1,.5); q=g.createRadialGradient(0,0,0,0,0,R*.34); q.addColorStop(0,'rgba(255,255,255,.95)'); q.addColorStop(.4,'rgba(255,255,255,.35)'); q.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=q; g.beginPath(); g.arc(0,0,R*.34,0,6.283); g.fill(); g.restore();
+  q=g.createRadialGradient(cx+R*.24,cy+R*.3,0,cx+R*.24,cy+R*.3,R*.09); q.addColorStop(0,'rgba(255,255,255,.5)'); q.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=q; g.beginPath(); g.arc(cx+R*.24,cy+R*.3,R*.09,0,6.283); g.fill();
+  // the lids are the pearl's own skin: when they close it is a pearl again
+  const yc=cy+R*.04, up=yc-o*R*2.25, dn=yc+o*R*2.05, RR=R*1.03;
+  const lid=(top,off)=>{ g.beginPath(); g.moveTo(cx-RR,yc); g.quadraticCurveTo(cx,(top?up:dn)+off,cx+RR,yc); g.arc(cx,yc,RR,0,Math.PI,top); g.closePath(); };
+  lid(true,R*.1); g.fillStyle='rgba(30,14,50,.28)'; g.fill();
+  for(const top of [true,false]){ lid(top,0);
+    q=g.createRadialGradient(cx-R*.3,cy-R*.36,R*.04,cx,cy,R); q.addColorStop(0,'#ffffff'); q.addColorStop(.38,'#f6eff3'); q.addColorStop(.72,'#d9cfe0'); q.addColorStop(1,'#9d94b4'); g.fillStyle=q; g.fill();
+    if(g.createConicGradient){ g.save(); g.clip(); g.globalCompositeOperation='soft-light'; const ng=g.createConicGradient(-T*.11+wob,cx+R*.15,cy+R*.1);
+      [[0,'rgba(255,190,220,.75)'],[.2,'rgba(190,235,255,.7)'],[.4,'rgba(255,255,255,.2)'],[.6,'rgba(215,195,255,.75)'],[.8,'rgba(255,238,200,.65)'],[1,'rgba(255,190,220,.75)']].forEach(c=>ng.addColorStop(c[0],c[1])); g.fillStyle=ng; g.fillRect(cx-R,cy-R,R*2,R*2); g.restore(); }
+    g.beginPath(); g.moveTo(cx-RR,yc); g.quadraticCurveTo(cx,top?up:dn,cx+RR,yc); g.strokeStyle='rgba(44,24,76,.6)'; g.lineWidth=R*.014; g.stroke();
+    g.globalCompositeOperation='lighter'; g.strokeStyle=`rgba(${hr},${hg},${hb},${.28+pulse.snare*.4+pulse.kick*.2})`; g.lineWidth=R*.03; g.stroke(); g.globalCompositeOperation='source-over'; }
+  q=g.createRadialGradient(cx-R*.2,cy-R*.26,R*.5,cx,cy,R); q.addColorStop(0,'rgba(34,20,62,0)'); q.addColorStop(1,'rgba(34,20,62,.35)'); g.fillStyle=q; g.fillRect(cx-R,cy-R,R*2,R*2);
+  g.restore();
+}
+function formUI(){ const b=$('formb'); if(!b) return; b.hidden = !(hatched && tier>=2); b.textContent = formNow==='eye' ? '◉ EYE' : '○ PEARL'; b.classList.toggle('on',formNow==='eye'); }
+function setForm(f){ formNow=f; eye.open=0; eye.bt=-1; burst(P.cx,P.cy,reduceMotion?30:110,P.R,true); ring(P.cx,P.cy,P.R,1);
+  if(ready){ const t=ac.currentTime, W=WORLDS[world]; (f==='eye'?[0,4,7]:[7,4,0]).forEach((d,k)=>voice(mtof(tune()+W.root+12+SCALE[d]),t+k*.08,.4,0,.9)); }
+  say(f==='eye'?'it opens its eye · hold your finger on it and it stares back':'it closes back into a pearl',3200); formUI(); save(); learn('form'); }
+
 function frame(now){
   requestAnimationFrame(frame);
   if(P.w<40||P.h<40) return;
@@ -582,6 +715,7 @@ function frame(now){
       if(e.k==='hat'){ const a=Math.random()*6.283; spark(P.cx+Math.cos(a)*P.R*1.02,P.cy+Math.sin(a)*P.R*1.02,Math.cos(a)*40,Math.sin(a)*40,.5,rand(3,7)*e.v,palette()); }
       if(e.k==='snare' && !reduceMotion){ ring(P.cx,P.cy,P.R*1.02,.4); glitch=Math.max(glitch,.85*e.v); newTears(); }
       if(e.k==='kick') filmKick=1;
+      if(e.k==='snare' && T-eye.lastSn>1.3 && Math.random()<.65){ eye.lastSn=T; if(eye.bt<0) eye.bt=0; }
       if(e.k==='perc'){ for(let j=0;j<3;j++){ spark(rand(0,P.w),rand(0,P.h),0,-10,rand(.4,.9),rand(3,8),palette()); } }
       if(e.k==='choir'){ const a=Math.random()*6.283, r=P.R*rand(1.3,2.4); spark(P.cx+Math.cos(a)*r,P.cy+Math.sin(a)*r,0,-14,1.4,rand(5,10),[255,255,255]); }
   } } }
@@ -656,6 +790,9 @@ function frame(now){
   g.globalCompositeOperation='source-over';
 
   // ===== the pearl =====
+  const shape = !hatched ? 'egg' : formNow;
+  if(hatchT>=0){ hatchT+=dt; if(hatchT>=1) shatter(); }
+  if(shape==='egg') drawEgg(cx,cy,R,W,dt); else if(shape==='eye') drawEye(cx,cy,R,W,dt,charge); else {
   g.save(); g.beginPath(); g.arc(cx,cy,R,0,6.283); g.clip();
   gr=g.createRadialGradient(cx-R*.3,cy-R*.36,R*.04,cx,cy,R); gr.addColorStop(0,'#ffffff'); gr.addColorStop(.38,'#f6eff3'); gr.addColorStop(.72,'#d9cfe0'); gr.addColorStop(1,'#9d94b4'); g.fillStyle=gr; g.fillRect(cx-R,cy-R,R*2,R*2);
   const pv=$('pv');
@@ -695,16 +832,17 @@ function frame(now){
     }
     break; }
   g.restore();
+  }
   // iridescent rim
   g.globalCompositeOperation='lighter';
   if(g.createConicGradient){ const cg=g.createConicGradient(T*.3,cx,cy); const [a2,b2,c2]=W.hue2;
     [[0,'rgba(255,255,255,1)'],[.16,'rgba(255,205,228,.9)'],[.33,'rgba(190,236,255,.9)'],[.5,'rgba(255,255,255,.95)'],[.66,`rgba(${Math.round((a2+510)/3)},${Math.round((b2+510)/3)},${Math.round((c2+510)/3)},.9)`],[.83,'rgba(220,200,255,.9)'],[1,'rgba(255,255,255,1)']].forEach(s=>cg.addColorStop(s[0],s[1]));
     g.strokeStyle=cg; } else g.strokeStyle='rgba(255,255,255,.6)';
-  g.globalAlpha=.5+pulse.snare*.25; g.lineWidth=R*.022; g.beginPath(); g.arc(cx,cy,R-R*.011,0,6.283); g.stroke(); g.globalAlpha=1;
+  g.globalAlpha=shape==='egg'?0:.5+pulse.snare*.25; g.lineWidth=R*.022; g.beginPath(); g.arc(cx,cy,R-R*.011,0,6.283); g.stroke(); g.globalAlpha=1;
   if(charge>0){ g.strokeStyle=`rgba(255,255,255,${charge})`; g.lineWidth=3; g.beginPath(); g.arc(cx,cy,R*(1.5-charge*.42),0,6.283); g.stroke(); }
 
   // moons (one per layer)
-  const or=P.R*1.62;
+  hatchFly=Math.min(1,hatchFly+dt*.9); const or=P.R*1.62*(1-Math.pow(1-hatchFly,3));
   for(const s of sats){
     if(s.i>=stage){ s.r=0; continue; }
     const a=s.i/LAYERS.length*6.283 - 1.5708 + T*.12; const pk=pulse[s.L.id]||0, m=muted[s.L.id];
@@ -721,6 +859,13 @@ function frame(now){
     g.globalCompositeOperation='lighter';
   }
 
+  // shell shards from the hatch
+  if(shards.length){ g.globalCompositeOperation='source-over';
+    for(let i=shards.length-1;i>=0;i--){ const q=shards[i]; q.life-=dt; if(q.life<=0){ shards.splice(i,1); continue; } q.vy+=520*dt; q.x+=q.vx*dt; q.y+=q.vy*dt; q.rot+=q.spin*dt;
+      g.save(); g.translate(q.x,q.y); g.rotate(q.rot); g.globalAlpha=Math.min(1,q.life*1.4); g.beginPath(); g.moveTo(q.pts[0][0],q.pts[0][1]); for(const pt of q.pts) g.lineTo(pt[0],pt[1]); g.closePath();
+      const sg=g.createLinearGradient(-q.s,-q.s,q.s,q.s); sg.addColorStop(0,'#fffdf8'); sg.addColorStop(1,'#b9adc6'); g.fillStyle=sg; g.fill(); g.strokeStyle='rgba(255,255,255,.8)'; g.lineWidth=1; g.stroke(); g.restore(); }
+    g.globalAlpha=1; g.globalCompositeOperation='lighter'; }
+  if(flash>.01){ flash*=Math.pow(.02,dt); g.globalCompositeOperation='source-over'; g.fillStyle=`rgba(255,255,255,${Math.min(.9,flash).toFixed(3)})`; g.fillRect(0,0,P.w,P.h); g.globalCompositeOperation='lighter'; }
   // outer rings: the song taken apart
   { const port=P.h>P.w, pearlOrb=(o,rr,on,lab,glow)=>{
       let q=g.createRadialGradient(o.x,o.y,0,o.x,o.y,rr*3); q.addColorStop(0,`rgba(${hr},${hg},${hb},${on?.25+glow*.6:.04})`); q.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=q; g.beginPath(); g.arc(o.x,o.y,rr*3,0,6.283); g.fill();
@@ -811,6 +956,7 @@ cv.addEventListener('pointerdown',e=>{
   if(dist<P.R*1.08){
     cv.setPointerCapture(e.pointerId);
     const idx=noteAt(x,y,.6); burst(x,y,reduceMotion?6:22,6,false); feed(1); wob+=dx/P.R*.12; learn('tap'); repCount=0;
+    if(!hatched) knock(ac.currentTime); else if(formNow==='eye' && Math.hypot(x-eye.icx,y-eye.icy)<eye.pr*1.4){ eye.flinch=1; if(eye.bt<0) eye.bt=0; }
     if(learned.tap){ if(dy<-P.R*.3) pitchSeen|=1; if(dy>P.R*.3) pitchSeen|=2; if(pitchSeen===3) learn('pitch'); }
     ptrs.set(e.pointerId,{x,y,sx:x,sy:y,idx,lastNote:performance.now(),t0:performance.now(),acc:0,inside:true,armed:false,charge:0});
   } else {
