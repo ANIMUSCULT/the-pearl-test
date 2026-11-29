@@ -65,6 +65,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 #card dt{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
 #card dd{margin:2px 0 0;font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.4;color:#4a3562}
 #card button{display:block;margin:18px auto 0;font-family:var(--osd);font-size:18px;letter-spacing:.2em;color:#fff;background:#2a1740;border:0;border-radius:999px;padding:9px 22px 8px;cursor:pointer}
+#card #cardreset{margin-top:10px;font-size:14px;color:#7a1730;background:transparent;border:1px solid rgba(122,23,48,.45)}
+#card #cardreset.sure{color:#fff;background:#b0183c;border-color:#b0183c}
+#ctl #sleep.holding{color:#fff;border-color:#ff5a78;background:linear-gradient(90deg,rgba(190,10,40,.8) 50%,rgba(10,4,12,.55) 50%) right/200% 100%;animation:eggfill 1.4s linear forwards}
+@keyframes eggfill{to{background-position:left}}
 #card button:focus-visible{outline:2px solid #2a1740;outline-offset:3px}
 #say{position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;padding:0 20px}
 #stage{position:fixed;left:0;right:0;top:calc(108px + env(safe-area-inset-top));font-family:var(--display);font-size:clamp(18px,3.2vw,30px);letter-spacing:.5em;margin-right:-.5em;
@@ -75,6 +79,32 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 #hint{display:inline-block;font-size:22px;letter-spacing:.16em;color:#fff;margin-top:8px;min-height:1.2em;padding:7px 18px 6px;border-radius:999px;
   background:rgba(12,5,18,.62);border:1px solid rgba(255,255,255,.34);text-shadow:0 0 12px rgba(255,255,255,.7);box-shadow:0 0 22px -4px rgba(255,255,255,.45);
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);max-width:min(92vw,640px);line-height:1.25}
+#hint.step{border-radius:20px;padding:10px 20px 11px;letter-spacing:.04em;text-shadow:none;background:rgba(12,5,18,.78);border-color:rgba(255,255,255,.6);box-shadow:0 0 30px -4px rgba(255,255,255,.6)}
+#hint.step small{display:block;font-size:15px;letter-spacing:.3em;color:#ffd9ec;margin-bottom:3px}
+#hint.step b{display:block;font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:20px;line-height:1.25;color:#fff}
+#hint.step span{display:block;font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;font-size:16px;line-height:1.3;color:#d9f6ff;margin-top:3px}
+#hint.ok{font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;font-weight:600;font-size:18px;letter-spacing:.02em;color:#10240f;background:#d8ffd0;border-color:#fff;text-shadow:none;box-shadow:0 0 30px -2px #b9ffae}
+#skip{display:block;margin:8px auto 0;pointer-events:auto;font:inherit;font-size:15px;letter-spacing:.14em;color:rgba(255,255,255,.75);background:rgba(10,4,12,.5);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 12px 3px;cursor:pointer;text-transform:uppercase;touch-action:manipulation}
+#skip[hidden]{display:none}
+#door{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(3,1,4,.6);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));touch-action:pan-y;transition:opacity .5s}
+#door[hidden]{display:none}
+#door>div{max-width:430px;width:100%;max-height:100%;overflow:auto;border-radius:24px;padding:26px 24px 20px;color:#2a1740;text-align:center;
+  background:radial-gradient(120% 90% at 25% 10%,#fff 0%,#f6eef4 45%,#ddd2e6 100%);box-shadow:0 0 70px rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.9)}
+#door h1{font-family:var(--display);font-weight:600;font-size:26px;letter-spacing:.42em;margin:0 -.42em 6px 0}
+#door p{font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;font-size:16px;line-height:1.4;margin:0 0 16px;color:#4a3562}
+#door ol{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px;text-align:left}
+#door li{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center;background:rgba(255,255,255,.6);border-radius:14px;padding:10px 12px;box-shadow:inset 0 0 0 1px rgba(42,23,64,.1)}
+#door li i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--display);font-weight:600;font-size:17px;color:#fff;background:radial-gradient(circle at 35% 30%,#6b4a8f,#2a1740)}
+#door li b{display:block;font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;font-size:16px;color:#2a1740}
+#door li span{display:block;font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;font-size:14.5px;line-height:1.35;color:#4a3562;margin-top:1px}
+#door .snd{font-size:14px;margin:0 0 14px;color:#7a1730;font-weight:600}
+#door button{display:block;width:100%;font-family:var(--osd);font-size:21px;letter-spacing:.2em;border-radius:999px;padding:12px 20px 10px;cursor:pointer;touch-action:manipulation}
+#door #doorgo{color:#fff;background:#2a1740;border:0;box-shadow:0 0 22px -4px #2a1740}
+#door #doorskip{margin-top:9px;font-size:16px;color:#4a3562;background:transparent;border:1px solid rgba(42,23,64,.3);padding:8px 20px 6px}
+#door button:focus-visible{outline:2px solid #2a1740;outline-offset:3px}
+#card #cardguide{margin-top:10px;font-size:14px;color:#2a1740;background:transparent;border:1px solid rgba(42,23,64,.4)}
+@media (max-width:560px){ #hint.step b{font-size:17px} #hint.step span{font-size:14.5px} #hint.step small{font-size:13px} }
 #worlds{position:fixed;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;
   opacity:0;pointer-events:none;transition:opacity 1.2s;padding:0 16px;flex-wrap:wrap}
 #worlds.show{opacity:1;pointer-events:auto}
@@ -92,9 +122,21 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 <div id="tape"></div>
 <div class="osd" id="brand"><b>THE PEARL</b> <span>HALF HUMAN · <span id="form">EGG</span></span></div>
 <div class="osd" id="chan">CH <span id="chn">00</span> <i id="chname">ASLEEP</i><br><span id="bpm">— BPM</span></div>
-<div id="ctl"><input id="vol" type="range" min="0" max="100" value="80" aria-label="Volume"><button id="rec" aria-pressed="false">REC</button><button id="mute" aria-pressed="false">MUTE</button><button id="sleep">SLEEP</button><button id="help" aria-label="How to play">?</button></div>
-<div id="say"><div id="stage">&nbsp;</div><div id="hint">hey. touch me.</div></div>
+<div id="ctl"><input id="vol" type="range" min="0" max="100" value="80" aria-label="Volume"><button id="rec" aria-pressed="false">REC</button><button id="mute" aria-pressed="false">MUTE</button><button id="sleep" title="Tap: dream quietly. Hold: start over as an egg.">SLEEP</button><button id="help" aria-label="How to play">?</button></div>
+<div id="say"><div id="stage">&nbsp;</div><div id="hint">tap the pearl to begin</div><button id="skip" hidden>skip the guide</button></div>
 <div id="worlds"></div>
+<div id="door" hidden role="dialog" aria-label="Welcome to The Pearl"><div>
+<h1>THE PEARL</h1>
+<p>A toy you touch that slowly turns into a song.</p>
+<ol>
+<li><i>1</i><div><b>Tap the pearl.</b><span>Every tap plays a note.</span></div></li>
+<li><i>2</i><div><b>Keep playing it.</b><span>A ring around the pearl fills up. Each time it is full, a new sound wakes up and joins in. There are 7.</span></div></li>
+<li><i>3</i><div><b>Play with what appears.</b><span>Little moons, drums in the dark, new worlds. The guide shows you each one, one step at a time.</span></div></li>
+</ol>
+<p class="snd">Turn your sound on. Headphones are best.</p>
+<button id="doorgo">SHOW ME HOW</button>
+<button id="doorskip">LET ME FIGURE IT OUT</button>
+</div></div>
 <div id="card" hidden role="dialog" aria-label="How to play"><div>
 <h2>HOW TO PLAY</h2>
 <dl>
@@ -106,10 +148,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 <dt>The little moons</dt><dd>One for each sound. Tap to switch it off, hold to change it.</dd>
 <dt>The outer pearls</dt><dd>They appear after everything is awake. The three big ones remove the low, middle or high part of the song. The eight small ones replay pieces of it; hold one to stutter.</dd>
 <dt>The names at the bottom</dt><dd>Worlds. Each has its own song, key, speed and voice.</dd>
-<dt>REC · MUTE · SLEEP</dt><dd>REC saves what you play. SLEEP lets it dream quietly. Hold SLEEP to start again as an egg.</dd>
+<dt>REC · MUTE · SLEEP</dt><dd>REC saves what you play. SLEEP lets it dream quietly; tap WAKE to bring the beat back.</dd>
+<dt>Start over</dt><dd>The pearl remembers what you woke, on this device. To forget it all and go back to an egg, hold SLEEP until it fills red, or use the button below. This can't be undone.</dd>
 <dt>The BPM number</dt><dd>Drag it up or down to change the speed. Double-tap to put it back.</dd>
 </dl>
 <button id="cardx">GOT IT</button>
+<button id="cardguide">SHOW ME THE GUIDE AGAIN</button>
+<button id="cardreset">START OVER AS AN EGG</button>
 </div></div>
 
 <script>
@@ -136,30 +181,42 @@ const ROMAN = ['I','II','III','IV','V','VI','VII'];
 // The pearl is the egg the moon dropped. Something half human sleeps in it. Each rite is one of the songs.
 const FORMS = ['EGG','WORM','WORM','WURM','WURM','WYRM','WYRM','KING WORM'];
 const LESSONS = [
-  { id:'tap',      from:0, text:'tap the pearl' },
-  { id:'stroke',   from:1, text:'now slide your finger up and down on it' },
-  { id:'hold',     from:1, text:'press and hold it · the note repeats in time' },
-  { id:'dark',     from:2, text:'tap the dark space around the pearl · those are drums' },
-  { id:'moon',     from:3, text:'tap a little moon to switch that sound off' },
-  { id:'moonHold', from:3, text:'press and hold a moon to change its sound' },
-  { id:'darkHold', from:3, text:'press and hold the dark, then let go' },
-  { id:'world',    from:4, text:'pick another world at the bottom' },
-  { id:'band',     from:7, tier:2, text:'tap a big outer pearl to take away part of the song' },
-  { id:'chop',     from:7, tier:3, text:'tap a small outer pearl to replay a piece of the song · hold it to stutter' },
+  { id:'tap',      from:0, text:'Tap the pearl.', get:'It plays a note.' },
+  { id:'fill',     from:1, text:'Keep tapping the pearl. Watch the ring around it fill up.', get:'When the ring is full, a new sound wakes up. There are 7.', done:'The ring filled, so a new sound woke up. That is how it grows.' },
+  { id:'pitch',    from:1, text:'Tap the top of the pearl, then the bottom.', get:'Top plays high notes. Bottom plays low notes.' },
+  { id:'stroke',   from:1, text:'Slide your finger up and down on the pearl.', get:'A run of notes, and the song inside opens up.' },
+  { id:'hold',     from:1, text:'Press and hold the pearl. Do not let go.', get:'The note repeats in time with the beat.' },
+  { id:'dark',     from:2, text:'Tap the dark space around the pearl.', get:'Drum hits you play by hand.' },
+  { id:'moon',     from:3, text:'Tap one of the little moons circling the pearl.', get:'That sound switches off. Tap it again to bring it back.' },
+  { id:'moonHold', from:3, text:'Press and hold a little moon.', get:'That sound changes to a different one.' },
+  { id:'darkHold', from:3, text:'Press and hold the dark, wait a moment, then let go.', get:'The drums go quiet, then drop back in.' },
+  { id:'world',    from:4, text:'Tap another name at the bottom.', get:'A new world: different song, speed and video.' },
+  { id:'band',     from:7, tier:2, text:'Tap one of the three big outer pearls.', get:'It takes away the low, middle or high part of the song.' },
+  { id:'chop',     from:7, tier:3, text:'Tap one of the small outer pearls. Hold it to stutter.', get:'It replays one piece of the song.' },
 ];
+const FIRST = LESSONS.filter(l=>!l.tier).length;
 let learned = {}; try{ learned = JSON.parse(localStorage.getItem('pearl.learned')||'{}')||{}; }catch(e){}
-let repCount = 0, strokeTotal = 0, sayUntil = 0;
-const lesson = () => LESSONS.find(l => !learned[l.id] && stage >= l.from && (l.tier||1) <= tier) || null;
-function learn(id){ if(learned[id]) return; learned[id]=1; try{ localStorage.setItem('pearl.learned',JSON.stringify(learned)); }catch(e){} if(performance.now()>sayUntil) refreshHint(); }
+let guide = true; try{ guide = localStorage.getItem('pearl.guide')!=='off'; }catch(e){}
+let repCount = 0, strokeTotal = 0, sayUntil = 0, pitchSeen = 0;
+const isDone = l => learned[l.id] || (l.id==='fill' && stage>=2);
+const lesson = () => guide ? LESSONS.find(l => !isDone(l) && stage >= l.from && (l.tier||1) <= tier) || null : null;
+function learn(id){ if(learned[id]) return; const was = id==='fill' ? (guide?LESSONS[1]:null) : lesson(); learned[id]=1; try{ localStorage.setItem('pearl.learned',JSON.stringify(learned)); }catch(e){}
+  const l=LESSONS.find(x=>x.id===id);
+  if(guide && l && was===l){ say('✓ '+(l.done||l.get), 2200, 'ok'); } else if(performance.now()>sayUntil) refreshHint(); }
+function setGuide(on){ guide=on; try{ on?localStorage.removeItem('pearl.guide'):localStorage.setItem('pearl.guide','off'); }catch(e){} refreshHint(); }
 function refreshHint(){
-  let t;
-  if(!ready) t = loading ? 'waking…' : 'hey. touch me.';
+  const h=$('hint'); let t, l=null;
+  if(!ready) t = loading ? 'waking…' : 'tap the pearl to begin';
   else if(rec) t = 'recording · press the red button again to save';
   else if(dreaming) t = 'dreaming · press wake to bring the beat back';
-  else { const l=lesson(); t = l ? l.text : stage<LAYERS.length ? 'keep playing · it wakes a little more each time' : tier<3 ? 'keep feeding it · more is hiding' : 'everything is awake · play'; }
-  $('hint').textContent = t;
+  else { l=lesson();
+    t = l ? '' : stage<LAYERS.length ? 'keep playing · when the ring is full, sound '+(stage+1)+' of 7 wakes' : tier<3 ? 'all 7 are awake · keep playing, more is hiding' : 'everything is awake · play'; }
+  h.className = l ? 'step' : '';
+  if(l){ const n=LESSONS.indexOf(l)+1; h.innerHTML = '<small>'+(l.tier?'NEW':'STEP '+n+' OF '+FIRST)+'</small><b>'+l.text+'</b><span>→ '+l.get+'</span>'; }
+  else h.textContent = t;
+  $('skip').hidden = !l || !!l.tier;
 }
-function say(text, ms=3200){ $('hint').textContent=text; sayUntil=performance.now()+ms; clearTimeout(say._t); say._t=setTimeout(refreshHint, ms); }
+function say(text, ms=3200, cls=''){ const h=$('hint'); h.className=cls; h.textContent=text; $('skip').hidden=true; sayUntil=performance.now()+ms; clearTimeout(say._t); say._t=setTimeout(refreshHint, ms); }
 const SCALE = [0,3,5,7,10,12,15,17,19,22,24];
 const bedUrl = w => `media/a/${w.bed}.${w.hit?'flac':'m4a'}`;
 const mtof = m => 440*Math.pow(2,(m-69)/12);
@@ -430,7 +487,7 @@ function unlock(){
   burst(P.cx,P.cy,reduceMotion?40:150,P.R*1.1,true); ring(P.cx,P.cy,P.R,1);
   $('stage').innerHTML = ROMAN[stage-1]+' · '+L.rite+'<small>'+L.name+' wakes</small>'; $('form').textContent = FORMS[stage]; $('stage').classList.add('show');
   clearTimeout(unlock._t); unlock._t=setTimeout(()=>$('stage').classList.remove('show'),3800);
-  refreshHint();
+  if(stage===2 && !learned.fill) learn('fill'); else if(performance.now()>sayUntil) refreshHint();
   $('films').style.opacity = (.1 + .9*stage/LAYERS.length).toFixed(2);
   if(stage>=1){ $('worlds').classList.add('show'); $('ctl').classList.add('show'); osd(); }
   save();
@@ -684,11 +741,12 @@ function frame(now){
     else for(const c of chops){ c.r=0; c.p=0; }
   }
   // ghost finger: shows the next gesture until you have done it yourself
-  if(ptrs.size===0 && !dreaming){ const l = ready ? lesson() : LESSONS[0];
+  if(ptrs.size===0 && !dreaming){ const l = ready ? lesson() : (guide ? LESSONS[0] : null);
     if(l && (ready || !loading)){
       const dark={x:clamp(cx-P.R*1.05,34,P.w-34), y:Math.min(P.h-150,P.cy+P.R*1.95)}, mo=sats[Math.max(0,stage-1)];
       const ph=(T%2.4)/2.4; let gx,gy,press=0,rings=0;
-      if(l.id==='tap'){ gx=cx+P.R*.18; gy=cy+P.R*.1; press = ph<.5 ? 0 : ph<.62 ? 1 : 0; }
+      if(l.id==='tap'||l.id==='fill'){ gx=cx+P.R*.18; gy=cy+P.R*.1; press = ph<.5 ? 0 : ph<.62 ? 1 : 0; }
+      else if(l.id==='pitch'){ gx=cx; gy=cy+((T%4.8)<2.4?-.62:.62)*P.R; press = ph<.5 ? 0 : ph<.62 ? 1 : 0; }
       else if(l.id==='stroke'){ gx=cx-P.R*.1; gy=cy+Math.cos(ph*6.283)*P.R*.6; press=1; }
       else if(l.id==='hold'){ gx=cx+P.R*.45; gy=cy-P.R*.2; press=ph>.15?1:0; rings=ph>.15?1:0; }
       else if(l.id==='dark'){ gx=dark.x; gy=dark.y; press = ph<.5 ? 0 : ph<.62 ? 1 : 0; }
@@ -753,6 +811,7 @@ cv.addEventListener('pointerdown',e=>{
   if(dist<P.R*1.08){
     cv.setPointerCapture(e.pointerId);
     const idx=noteAt(x,y,.6); burst(x,y,reduceMotion?6:22,6,false); feed(1); wob+=dx/P.R*.12; learn('tap'); repCount=0;
+    if(learned.tap){ if(dy<-P.R*.3) pitchSeen|=1; if(dy>P.R*.3) pitchSeen|=2; if(pitchSeen===3) learn('pitch'); }
     ptrs.set(e.pointerId,{x,y,sx:x,sy:y,idx,lastNote:performance.now(),t0:performance.now(),acc:0,inside:true,armed:false,charge:0});
   } else {
     // the dark: play the kit by hand
@@ -798,7 +857,7 @@ function up(e){
   }
 }
 cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
-addEventListener('keydown',e=>{ if(e.code==='Space'){ e.preventDefault(); if(!ready) wake(); else { noteAt(P.cx+rand(-1,1)*P.R*.6,P.cy+rand(-1,1)*P.R*.8,.6); burst(P.cx,P.cy,20,P.R*.5,false); feed(1);} }
+addEventListener('keydown',e=>{ if(e.code==='Space'){ if(!$('door').hidden) return; e.preventDefault(); if(!ready) wake(); else { noteAt(P.cx+rand(-1,1)*P.R*.6,P.cy+rand(-1,1)*P.R*.8,.6); burst(P.cx,P.cy,20,P.R*.5,false); feed(1);} }
   if(e.code==='KeyM') setMute(!isMuted);
   if(e.code==='KeyR' && ready){ rec?recStop():recStart(); }
   const n=+e.key; if(ready && n>=1 && n<=WORLDS.length && n-1!==world) setWorld(n-1); });
@@ -840,7 +899,20 @@ function recStop(){
 }
 $('rec').addEventListener('click',()=>{ rec?recStop():recStart(); });
 $('help').addEventListener('click',()=>{ $('card').hidden=false; $('cardx').focus(); });
-$('cardx').addEventListener('click',()=>{ $('card').hidden=true; });
+$('cardx').addEventListener('click',()=>{ $('card').hidden=true; unsure(); });
+// start over: forget what was woken and what was learned (volume stays), then come back as an egg
+function startOver(){ recStop(); try{localStorage.removeItem('pearl.state'); localStorage.removeItem('pearl.learned'); localStorage.removeItem('pearl.guide')}catch(_){ }
+  if(outGain) outGain.gain.setTargetAtTime(0,ac.currentTime,.25); document.body.style.transition='opacity .7s'; document.body.style.opacity=0; setTimeout(()=>location.reload(),750); }
+function unsure(){ const b=$('cardreset'); clearTimeout(unsure.t); b.classList.remove('sure'); b.textContent='START OVER AS AN EGG'; }
+$('cardguide').addEventListener('click',()=>{ learned={}; pitchSeen=0; strokeTotal=0; try{localStorage.removeItem('pearl.learned')}catch(_){ } setGuide(true); $('card').hidden=true; unsure(); });
+$('skip').addEventListener('click',()=>{ setGuide(false); say('guide is off · press ? to bring it back',3500); });
+// the door: only for someone who has never woken a pearl on this device
+{ const d=$('door'); const shut=on=>{ setGuide(on); d.style.opacity=0; setTimeout(()=>d.hidden=true,500); wake(); };
+  if(!saved){ d.hidden=false; $('doorgo').focus(); }
+  $('doorgo').addEventListener('click',()=>shut(true)); $('doorskip').addEventListener('click',()=>shut(false)); }
+$('cardreset').addEventListener('click',()=>{ const b=$('cardreset');
+  if(b.classList.contains('sure')){ clearTimeout(unsure.t); startOver(); return; }
+  b.classList.add('sure'); b.textContent='SURE? TAP AGAIN'; unsure.t=setTimeout(unsure,4000); });
 $('card').addEventListener('click',e=>{ if(e.target===$('card')) $('card').hidden=true; });
 addEventListener('keydown',e=>{ if(e.key==='Escape') $('card').hidden=true; });
 function setMute(m){ isMuted=m; $('mute').setAttribute('aria-pressed',m); $('mute').textContent=m?'MUTED':'MUTE'; if(outGain) outGain.gain.setTargetAtTime(m?0:volume,ac.currentTime,.04); }
@@ -857,9 +929,11 @@ function setDream(d){
   if(!d){ burst(P.cx,P.cy,80,P.R,true); ring(P.cx,P.cy,P.R,1); }
 }
 { let egg=null, didEgg=false; const b=$('sleep');
-  b.addEventListener('pointerdown',()=>{ didEgg=false; egg=setTimeout(()=>{ didEgg=true; recStop(); try{localStorage.removeItem('pearl.state'); localStorage.removeItem('pearl.learned')}catch(_){ }
-    if(outGain) outGain.gain.setTargetAtTime(0,ac.currentTime,.25); document.body.style.transition='opacity .7s'; document.body.style.opacity=0; setTimeout(()=>location.reload(),750); },1100); });
-  for(const ev of ['pointerup','pointerleave','pointercancel']) b.addEventListener(ev,()=>clearTimeout(egg));
+  let warn=null; const stop=()=>{ clearTimeout(egg); clearTimeout(warn); if(b.classList.contains('holding')){ b.classList.remove('holding'); if(!didEgg) refreshHint(); } };
+  b.addEventListener('pointerdown',()=>{ didEgg=false;
+    warn=setTimeout(()=>{ didEgg=true; b.classList.add('holding'); say('keep holding to start over as an egg · let go to keep your pearl',2000); },350);
+    egg=setTimeout(()=>{ b.classList.remove('holding'); startOver(); },1750); });
+  for(const ev of ['pointerup','pointerleave','pointercancel']) b.addEventListener(ev,stop);
   b.addEventListener('click',()=>{ if(!didEgg) setDream(!dreaming); }); }
 // drag the BPM up or down to speed the world up or slow it down; double-tap puts it back
 { const b=$('bpm'); let d0=null;
