@@ -179,6 +179,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 <dt>REC · MUTE · SLEEP</dt><dd>REC saves what you play. SLEEP lets it dream quietly; tap WAKE to bring the beat back.</dd>
 <dt>Start over</dt><dd>The pearl remembers what you woke, on this device. To forget it all and go back to an egg, hold SLEEP until it fills red, or use the button below. This can't be undone.</dd>
 <dt>Bonus round</dt><dd>Some levels hide a bonus round. When everything is awake, keep playing and the ring fills one more time. Then tap ✦ BONUS at the bottom: a second remix of the song plays and the whole picture changes. Tap it again to go back.</dd>
+<dt>Keeping time</dt><dd>On STRANGERS a ring closes in on the pearl with the beat. Tap as it lands. Every tap in time counts double and opens the portal a little more; keep it up and the third eye opens.</dd>
 <dt>Hint</dt><dd>If nothing new has happened for a while, a small HINT? button appears. Tap it and the pearl points at what to do next. Ignore it and nothing changes.</dd>
 <dt>The BPM number</dt><dd>Drag it up or down to change the speed. Double-tap to put it back.</dd>
 </dl>
@@ -200,6 +201,8 @@ const WORLDS = [   // in level order: you hatch one to open the next
     bonus:{ bed:'hit-wiggle2', chop:4, order:[4,5,6,7,8,9,10,11,0,1,2,3,8,9,10,11], cuts:[0.0103,1.8151,3.62,5.4207,7.2236,9.0262,10.8302,12.6383,14.4368,16.2399,18.0418,19.8445,21.6454] } },
   // the eye level: one film per channel in "eyes"; the eye changes channel every time something is achieved
   { name:'DESTINY SWAMP', pupil:'tv', tv:true, voice:'veil', vname:'VEIL', bg:'bg11', pearl:'p11', eyes:['a','b','c','d','e','f','g','h','i','j','k'], bed:'hit-destiny', hit:true, bars:32, key:'A', root:45, bass:33, bpm:170.26, kit:3, hue:[90,225,255], hue2:[255,120,190], cuts:[0.0058,1.4167,2.8266,4.2371,5.6457,7.0578,8.4691,9.8804,11.2917,12.7072,14.1203,15.5226,16.9277,18.3338,19.745,21.1576,22.5672,23.9724,25.3794,26.7891,28.1996,29.6107,31.0196,32.4289,33.8397,35.25,36.6623,38.0701,39.4783,40.8879,42.2978,43.7074,45.1174], kick:[0,24] },
+  // the snake level: a long cut, taps in time open a portal and the third eye
+  { name:'STRANGERS', pupil:'slit', slit:true, snake:true, long:1.6, voice:'veil', vname:'VEIL', bg:'bg12', pearl:'p12', eyes:['a','b','c'], bed:'hit-strangers', hit:true, bars:48, key:'A', root:45, bass:33, bpm:140, kit:1, hue:[255,70,80], hue2:[255,236,200], cuts:[0.0102,1.7245,3.4392,5.156,6.8688,8.5787,10.291,12.0121,13.7207,15.4386,17.1543,18.8695,20.5829,22.2998,24.0114,25.7227,27.4381,29.1576,30.8648,32.5817,34.2969,36.011,37.721,39.4329,41.1506,42.8654,44.581,46.2922,48.0111,49.7249,51.4364,53.1549,54.8622,56.5798,58.2958,60.0097,61.7243,63.4433,65.1534,66.8659,68.579,70.2921,72.0084,73.7262,75.4387,77.1531,78.8701,80.5798,82.2972], kick:[0,16,22] },
   { name:'HIS CROWN', pupil:'slit', voice:'bell', vname:'BELL', bg:'bg6', pearl:'p6', bed:'hit-hiscrown', hit:true, bars:32, key:'A', root:45, bass:33, bpm:160.0, kit:2, slit:true, hue:[255,70,80], hue2:[255,200,225], cuts:[0.0067,1.5072,3.0078,4.5069,6.0073,7.5072,9.0073,10.5081,12.0052,13.5078,15.0087,16.5073,18.0095,19.5085,21.0081,22.5068,24.0089,25.5095,27.009,28.5073,30.0083,31.5075,33.0084,34.5074,36.0079,37.5081,39.0079,40.5073,42.0082,43.508,45.008,46.5085,48.0085], kick:[0,10,16,26] },
   { name:'SIX SEVEN', pupil:'star', voice:'dust', vname:'CHIME', bg:'bg7', pearl:'p7', bed:'hit-sixseven', hit:true, bars:32, key:'A', root:45, bass:33, bpm:165.9, kit:1, hue:[205,180,255], hue2:[255,205,230], cuts:[0.0045,1.4567,2.8987,4.349,5.7854,7.2376,8.682,10.1292,11.5733,13.0186,14.4651,15.9093,17.3551,18.8015,20.2489,21.6914,23.1372,24.5844,26.0266,27.4752,28.9222,30.3691,31.8086,33.2571,34.7049,36.1659,37.6132,39.0508,40.4921,41.9319,43.3772,44.818,46.2828], kick:[0,6,16,26] },
   { name:'BLOOD MOON', pupil:'round', voice:'bell', vname:'BELL',   bg:'bg1', pearl:'p1', bed:'hit-bloodmoon', hit:true, bars:32, key:'B',  root:47, bass:35, bpm:177.96, kit:1, hue:[255,42,85],   hue2:[255,150,190], cuts:[0.0219,1.3651,2.7137,4.0602,5.4076,6.7556,8.1042,9.4529,10.8007,12.1479,13.4955,14.8444,16.1955,17.5468,18.8977,20.2468,21.5932,22.9351,24.2829,25.6315,26.9837,28.3331,29.6817,31.0323,32.3782,33.7338,35.0755,36.4311,37.7776,39.1262,40.4748,41.8268,43.1755], kick:[0,10,16,26] },
@@ -280,6 +283,7 @@ function refreshHint(){
   else if(dreaming) t = 'dreaming · press wake to bring the beat back';
   else { l=lesson();
     t = l ? '' : stage===LAYERS.length-1 ? 'keep playing · one more sound and it hatches' : stage<LAYERS.length ? 'keep playing · when the ring is full, sound '+(stage+1)+' of 7 wakes' : tier<3 ? 'all 7 are awake · keep playing, more is hiding' : (WORLDS[world].bonus && !bonusOpen) ? 'everything is awake · keep playing, one more thing is hiding' : 'everything is awake · play'; }
+  if(!l && ready && !rec && !dreaming && WORLDS[world].snake && stage>=2) t = 'tap as the ring lands on the pearl · keeping time opens the portal';
   h.className = l ? 'step' : '';
   if(l){ const n=LESSONS.indexOf(l)+1; h.innerHTML = '<small>'+(l.tier?'NEW':'STEP '+n+' OF '+FIRST)+'</small><b>'+egg(l.text)+'</b><span>→ '+l.get+'</span>'; }
   else h.textContent = t;
@@ -424,7 +428,7 @@ function fireBar(t){
   const t0=Math.max(ac.currentTime,t-.003);
   g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(1,t0+.003); g.gain.setValueAtTime(1,t+myBar-.004); g.gain.linearRampToValueAtTime(0,t+myBar+.03);
   s.start(t0, Math.max(0,off-.003*songBar/myBar)); s.stop(t+myBar+.05); bedSrc=s; hitBar++;
-  if(W.eyes && hatched && tier>=2 && hitBar%(tier>=3?2:4)===0){ surf++; setTimeout(()=>eyeSync(true), Math.max(0,(t-ac.currentTime)*1000)); }
+  if(W.eyes && hatched && tier>=2 && hitBar%((tier>=3?2:4)*(W.tv?1:2))===0){ surf++; setTimeout(()=>eyeSync(true), Math.max(0,(t-ac.currentTime)*1000)); }
   return true;
 }
 // the 666 whisper: slowed, doubled an octave down, thrown into the echo
@@ -555,7 +559,7 @@ function schedule(){
 }
 
 /* ================= THE BUILD ================= */
-const need = s => (5 + s*2)*hard();
+const need = s => (5 + s*2)*hard()*(WORLDS[world].long||1);
 function feed(a){
   if(!ready) return; if(gold && !hatched) a*=2;
   if(stage>=LAYERS.length){ if(tier<3 && !dreaming){ energy+=a; if(energy>=tierNeed()){ energy=0; tier++; tierUp(); } }
@@ -577,7 +581,7 @@ function unlock(){
   if(stage>=1){ $('worlds').classList.add('show'); $('ctl').classList.add('show'); osd(); }
   save();
 }
-const tierNeed = () => 20*hard();
+const tierNeed = () => 20*hard()*(WORLDS[world].long||1);
 function tierUp(quiet){ bump(); if(!quiet) surf++; eyeSync(quiet);
   const t=ac.currentTime, W=WORLDS[world];
   if(!quiet){ [0,4,7,9,7+tier].forEach((d,i)=>voice(mtof(tune()+W.root+12+SCALE[d]),t+i*.08,.45,(i-2)*.35,.9)); six(t+.5,.5);
@@ -636,7 +640,7 @@ function enterLevel(){ bump();
   $('form').textContent = tier>1 ? '3 HEADED WORM GOD' : FORMS[stage]; $('films').style.opacity=(.1+.9*stage/LAYERS.length).toFixed(2);
   $('stage').innerHTML='LEVEL '+(world+1)+' · '+W.name+'<small>'+(gold?'a golden egg · it wakes twice as fast':fresh?'a new egg · wake its 7 sounds to hatch it':hatched?'hatched':'still an egg · '+stage+' of 7 awake')+'</small>';
   $('stage').classList.add('show'); clearTimeout(unlock._t); unlock._t=setTimeout(()=>$('stage').classList.remove('show'),4200);
-  bonusOpen = hatched ? p.bonus|0 : 0; bonusOn=false; bonusFx(); formUI(); bonusUI();
+  streak=0; portal=0; third=0; thirdUntil=0; bonusOpen = hatched ? p.bonus|0 : 0; bonusOn=false; bonusFx(); formUI(); bonusUI();
 }
 function bonusUI(){ const b=$('bonusb'); if(!b) return; b.hidden = !(WORLDS[world].bonus && bonusOpen && hatched); b.textContent = bonusOn ? '✦ BONUS ON' : '✦ BONUS'; b.classList.toggle('on',bonusOn); b.classList.toggle('glow', bonusOpen===1 && !bonusOn); }
 function bonusFx(){ document.body.classList.toggle('bonus',bonusOn); if(bonusSend) bonusSend.gain.setTargetAtTime(bonusOn?.2:0, ac.currentTime, .2); }
@@ -661,7 +665,7 @@ async function setBonus(on){
 }
 // eye levels: which channel the eye is on. It moves on with every sound woken; once the song comes apart it surfs by itself.
 let eyeNow=-1, surf=0, staticT=0, hissBuf=null;
-function eyeIdx(){ const W=WORLDS[world], N=W.eyes.length; if(hatched && tier>=2) return surf%N; return hatched || stage>=7 ? N-1 : Math.min(Math.max(stage-1,0), N-2); }   // one step per sound woken; the last film is kept for the hatch
+function eyeIdx(){ const W=WORLDS[world], N=W.eyes.length; if(hatched && tier>=2) return surf%N; const a=Math.max(stage-1,0); return hatched || stage>=7 ? N-1 : Math.min(N>7 ? a : Math.floor(a*(N-1)/6), N-2); }   // one step per sound woken; the last film is kept for the hatch
 function showFilm(W){
   const sfx = W.eyes ? W.eyes[eyeNow=eyeIdx()] : ''; if(!W.eyes) eyeNow=-1;
   const a=$('bgA'), b=$('bgB'); const nx=bgFlip?a:b, old=bgFlip?b:a; bgFlip=!bgFlip;
@@ -673,8 +677,48 @@ function hiss(t,d=.18,gn=.09){ if(!ac) return; if(!hissBuf){ hissBuf=ac.createBu
   const s=ac.createBufferSource(); s.buffer=hissBuf; const hp=ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=1800; const g2=ac.createGain(); g2.gain.setValueAtTime(gn,t); g2.gain.exponentialRampToValueAtTime(.001,t+d);
   s.connect(hp); hp.connect(g2); g2.connect(master); s.start(t); s.stop(t+d+.02); }
 function eyeSync(quiet){ const W=WORLDS[world]; if(!W || !W.eyes) return; const k=eyeIdx(); if(k===eyeNow) return;
-  showFilm(W); staticT=1; glitch=1; newTears(); if(ac && ready) hiss(ac.currentTime, quiet?.1:.22, quiet?.05:.1);
-  if(!quiet) say('channel '+(k+1)+' of '+W.eyes.length+' · the eye changed',2200); }
+  showFilm(W);
+  if(W.tv){ staticT=1; glitch=1; newTears(); if(ac && ready) hiss(ac.currentTime, quiet?.1:.22, quiet?.05:.1); } else { glitch=.8; newTears(); ring(P.cx,P.cy,P.R*1.3,.8); }
+  if(!quiet) say(W.tv ? 'channel '+(k+1)+' of '+W.eyes.length+' · the eye changed' : 'the snake moves',2200); }
+// snake levels: taps that land on the beat build a streak, the streak opens a portal, a full portal opens the third eye
+let streak=0, portal=0, third=0, thirdUntil=0, beatSnap=0;
+function beatPhase(){ const beat=stepDur*4, now=ac.currentTime-(ac.outputLatency||0), tb=nextTime+((4-step%4)%4)*stepDur; return (((tb-now)%beat)+beat)%beat/beat; }   // 1 → 0 as the next beat arrives
+function beatTap(x,y){
+  const W=WORLDS[world]; if(!W.snake || dreaming) return; const ph=beatPhase(), e=Math.min(ph,1-ph)*stepDur*4;
+  if(e<.085){ streak++; beatSnap=1; portal=Math.min(1,portal+.075); feed(T<thirdUntil?2:1); ring(P.cx,P.cy,P.R*1.05,.5); burst(x,y,reduceMotion?4:14,8,false);
+    if(streak===4 || streak===8) say(streak+' in time · the portal is opening',1600);
+    if(portal>=1 && T>thirdUntil){ thirdUntil=T+10; streak=0; const t=ac.currentTime; six(t,.5); [0,4,7,9].forEach((d,i)=>voice(mtof(tune()+W.root+12+SCALE[d]),t+i*.09,.45,(i-1.5)*.4,.9));
+      burst(P.cx,P.cy,reduceMotion?40:200,P.R*1.3,true); ring(P.cx,P.cy,P.R*1.4,1); ring(P.cx,P.cy,P.R*2,.8); for(let i=0,n=reduceMotion?3:9;i<n;i++) peepSomewhere(i*.08);
+      banner('THE THIRD EYE','the portal is open · taps in time count triple'); if(hatched && tier>=2){ surf++; eyeSync(true); } bump(); } }
+  else { streak=0; portal=Math.max(0,portal-.1); }
+}
+function drawSnake(dt){
+  const W=WORLDS[world], cx=P.cx, cy=P.cy, R=P.R; if(!W.snake){ portal=third=0; return; }
+  portal=Math.max(0,portal-dt*(T<thirdUntil?0:.03)); if(T>thirdUntil && thirdUntil>0 && portal>=1) portal=.6;
+  third += ((T<thirdUntil?1:portal*.55)-third)*Math.min(1,dt*5); beatSnap*=Math.pow(.01,dt);
+  g.save();
+  // the portal: rings turning against each other behind the snakes
+  if(portal>.02){ g.globalCompositeOperation='lighter'; for(let k=0;k<6;k++){ const rr=R*(1.28+k*.17)*(.92+.08*portal), sp=(k%2?-1:1)*(.25+k*.07)*(reduceMotion?.2:1), a0=T*sp;
+      g.strokeStyle=`rgba(${k%2?W.hue2:W.hue},${(portal*(.55-k*.06)).toFixed(3)})`; g.lineWidth=R*(.012+.01*portal); for(let q=0;q<3;q++){ g.beginPath(); g.arc(cx,cy,rr,a0+q*2.094,a0+q*2.094+.9+portal*.9); g.stroke(); } } }
+  // the beat ring: it lands on the pearl exactly on the beat
+  if(ready && !dreaming && has('hats')){ const ph=beatPhase(); g.globalCompositeOperation='lighter'; g.strokeStyle=`rgba(255,255,255,${(.12+.5*(1-ph)*(1-ph)).toFixed(3)})`; g.lineWidth=1.5+2*(1-ph); g.beginPath(); g.arc(cx,cy,R*(1.09+ph*.42),0,6.283); g.stroke(); }
+  // the snakes
+  g.globalCompositeOperation='source-over';
+  for(let k=0, n=hatched?2:1; k<n; k++){
+    const a0=T*(.22+portal*.5)*(reduceMotion?.4:1)*(k?-1:1)+k*3.1, dir=k?-1:1, N=44, pt=i=>{ const an=a0-dir*i*.05, rd=R*(1.44+.075*Math.sin(an*3+T*1.1+k*2)+(k?.2:0)); return [cx+Math.cos(an)*rd, cy+Math.sin(an)*rd*.96, an]; };
+    for(let i=N-1;i>=0;i--){ const [x,y]=pt(i), tp=i<4?.8+i*.05:1-(i-4)/(N-4)*.8, r=R*.092*tp; const sh=g.createRadialGradient(x-r*.3,y-r*.4,r*.1,x,y,r); sh.addColorStop(0,'#ffffff'); sh.addColorStop(.6,i%2?'#dfe8fb':'#f3e3f1'); sh.addColorStop(1,'#8f95bd'); g.fillStyle=sh; g.beginPath(); g.arc(x,y,r,0,6.283); g.fill(); }
+    const [hx,hy,ha]=pt(0), hd=ha+dir*1.5708, hr=R*.115;     // head, pointing along the path
+    g.save(); g.translate(hx,hy); g.rotate(hd);
+    if(pulse.kick>.35 || beatSnap>.4){ const tl=hr*(1.2+pulse.kick*.8); g.strokeStyle='#e0244a'; g.lineWidth=hr*.14; g.lineCap='round'; g.beginPath(); g.moveTo(hr*.9,0); g.lineTo(hr*.9+tl,0); g.moveTo(hr*.9+tl,0); g.lineTo(hr*.9+tl*1.35,-hr*.3); g.moveTo(hr*.9+tl,0); g.lineTo(hr*.9+tl*1.35,hr*.3); g.stroke(); }
+    const hg=g.createRadialGradient(-hr*.2,-hr*.3,hr*.1,0,0,hr*1.3); hg.addColorStop(0,'#ffffff'); hg.addColorStop(.7,'#e6ecfb'); hg.addColorStop(1,'#8f95bd'); g.fillStyle=hg; g.beginPath(); g.ellipse(hr*.2,0,hr*1.25,hr*.9,0,0,6.283); g.fill();
+    for(const sgn of [-1,1]){ g.fillStyle='#e9b93a'; g.beginPath(); g.arc(hr*.35,sgn*hr*.5,hr*.3,0,6.283); g.fill(); g.fillStyle='#000'; g.beginPath(); g.ellipse(hr*.35,sgn*hr*.5,hr*(.07+beatSnap*.16),hr*.26,0,0,6.283); g.fill(); }
+    g.restore();
+  }
+  // the third eye, on the brow of the pearl
+  if(third>.03){ g.globalCompositeOperation='source-over'; miniEye(cx,cy-R*.6,R*.2,clamp(third,0,1),W,{}); }
+  g.restore();
+}
+
 function setWorld(i,first){
   if(!first && !isOpen(i)){ say('hatch level '+i+' first · '+WORLDS[i-1].name,2600,'warn'); return; }
   if(!first && ready && WORLDS[world]) save();
@@ -735,6 +779,7 @@ const EGGS = {
   'HEY GOD':         { c:['#ffffff','#f5f0e8','#dbd2c4','#9a8f86'], ink:'214,170,70',  pat:'marble' },
   'WIGGLE SQUISHY':  { c:['#f0fff4','#a8f7c6','#4ccf90','#157a58'], ink:'255,255,255', pat:'jelly', sx:1.07, sy:.94 },
   'DESTINY SWAMP':   { c:['#eefcff','#9adff0','#3f86a2','#10263a'], ink:'8,26,40', pat:'static' },
+  'STRANGERS':       { c:['#ffffff','#eaf3ff','#b7c6e4','#5f6490'], ink:'150,80,130', pat:'scale' },
   'HIS CROWN':       { c:['#fff3ea','#f2cdbd','#cf7f72','#6e2a34'], ink:'110,30,40',   pat:'scale', crown:true },
   'SIX SEVEN':       { c:['#fff7fd','#ffdcef','#dcc8ff','#9f8fd8'], ink:'255,140,200', pat:'stripe' },
   'BLOOD MOON':      { c:['#6a2436','#2e0d18','#14060c','#050203'], ink:'255,60,90',   pat:'crater' },
@@ -901,7 +946,7 @@ function drawEye(cx,cy,R,W,dt,charge){
   g.globalCompositeOperation='lighter'; g.strokeStyle=`rgba(${h2r},${h2g},${h2b},${.3+pulse.snare*.45+pulse.tap*.3})`; g.lineWidth=ir*.035; g.beginPath(); g.arc(0,0,pr+ir*.06+(ir-pr)*.22,0,6.283); g.stroke();
   g.globalCompositeOperation='source-over';
   // the pupil: a slit in the cat and toad worlds
-  const pu=(bonusOn?'star':W.pupil)||(W.slit?'slit':'round'), nar=clamp(.24+eye.stare*.55+pulse.kick*.3+(1-eo)*.5,.2,1);
+  const pu=(bonusOn?'star':W.pupil)||(W.slit?'slit':'round'), nar=clamp(.24+eye.stare*.55+pulse.kick*.3+(1-eo)*.5+(W.snake?beatSnap*.8:0),.2,1);
   g.save(); if(pu==='slit') g.scale(nar,1.3); else if(pu==='goat') g.scale(1.5,nar*.8);
   q=g.createRadialGradient(0,0,0,0,0,pr*1.08); q.addColorStop(0,'#000'); q.addColorStop(.86,'#000'); q.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=q; g.beginPath();
   if(pu==='double'){ const sp=pr*(.62+eye.stare*.25); g.arc(-sp,0,pr*.66,0,6.283); g.arc(sp,0,pr*.66,0,6.283); g.fillStyle='#000'; }
@@ -1124,6 +1169,7 @@ function frame(now){
         pearlOrb(c,c.r,true,'',Math.max(c.f,c.i===cur?.35:0)); if(c.i===cur){ g.strokeStyle='rgba(255,255,255,.8)'; g.lineWidth=1.5; g.beginPath(); g.arc(c.x,c.y,c.r*1.5,0,6.283); g.stroke(); } } }
     else for(const c of chops){ c.r=0; c.p=0; }
   }
+  drawSnake(dt);
   // ghost finger: shows the next gesture until you have done it yourself
   if(ptrs.size===0 && !dreaming){ const l = hintL || (ready ? lesson() : (guide ? LESSONS[0] : null));
     if(l && (ready || !loading)){
@@ -1201,7 +1247,7 @@ cv.addEventListener('pointerdown',e=>{
       ptrs.set(e.pointerId,p); return; } }
   if(dist<P.R*1.08){
     cv.setPointerCapture(e.pointerId);
-    const idx=noteAt(x,y,.6); burst(x,y,reduceMotion?6:22,6,false); feed(1); wob+=dx/P.R*.12; learn('tap'); repCount=0; lastTouch=T;
+    const idx=noteAt(x,y,.6); burst(x,y,reduceMotion?6:22,6,false); feed(1); beatTap(x,y); wob+=dx/P.R*.12; learn('tap'); repCount=0; lastTouch=T;
     if(!hatched) knock(ac.currentTime); else if(formNow==='eye' && Math.hypot(x-eye.icx,y-eye.icy)<eye.pr*1.4){ eye.flinch=1; if(eye.bt<0) eye.bt=0; }
     if(learned.tap){ if(dy<-P.R*.3) pitchSeen|=1; if(dy>P.R*.3) pitchSeen|=2; if(pitchSeen===3) learn('pitch'); }
     ptrs.set(e.pointerId,{x,y,sx:x,sy:y,idx,lastNote:performance.now(),t0:performance.now(),acc:0,inside:true,armed:false,charge:0});
@@ -1338,7 +1384,7 @@ function setDream(d){
   b.addEventListener('dblclick',()=>{ if(!ready) return; tempoMul=1; apply(); settle(); }); }
 if(saved && saved.tempoMul>=.6 && saved.tempoMul<=1.3) tempoMul=saved.tempoMul;
 setWorld(saved && WORLDS[saved.world] && isOpen(saved.world) ? saved.world : 0, true); levelUI();
-window.__pearl = { get stage(){return stage}, get knocks(){return knocks}, get eyes(){return peeps.length}, feed, get ready(){return ready}, P, get eye(){return eyeNow}, bonus:{ get open(){return bonusOpen}, get on(){return bonusOn}, set:setBonus }, hint:{ show:showHint, get on(){return !!hintL}, due(){ progAt=performance.now()-HINT_WAIT-1; } },
+window.__pearl = { get stage(){return stage}, get knocks(){return knocks}, get eyes(){return peeps.length}, feed, get ready(){return ready}, P, get eye(){return eyeNow}, snake:{ get streak(){return streak}, get portal(){return portal}, set portal(v){portal=v}, get third(){return third}, tap:()=>beatTap(P.cx,P.cy), phase:()=>beatPhase() }, bonus:{ get open(){return bonusOpen}, get on(){return bonusOn}, set:setBonus }, hint:{ show:showHint, get on(){return !!hintL}, due(){ progAt=performance.now()-HINT_WAIT-1; } },
   // for testing: jump to level i (0-based) as an egg with st sounds awake (7 = hatched), tier t
   egg(i,st=1,t=1,g=false){ save(); for(let k=0;k<i;k++){ const n=WORLDS[k].name; if(!(prog[n]&&prog[n].stage>=7)) prog[n]={stage:7,tier:1}; } prog[WORLDS[i].name]={stage:st,tier:t,gold:g}; const w=world; world=-1; world=w; setWorld(i); if(g) gold=true; } };
 </script>
