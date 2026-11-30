@@ -22,6 +22,10 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--bone);overflow
 #films video{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;opacity:0;transition:opacity 2.2s ease;
   filter:saturate(1.35) contrast(1.08) brightness(.8)}
 #films video.on{opacity:1}
+body.bonus #c{animation:tripc 9s linear infinite}
+@keyframes trip{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+@keyframes tripc{from{filter:hue-rotate(0deg) saturate(1.35)}to{filter:hue-rotate(360deg) saturate(1.35)}}
+@media (prefers-reduced-motion:reduce){ body.bonus #c{animation:none;filter:hue-rotate(150deg) saturate(1.35)} }
 #pv{position:fixed;left:0;top:0;width:4px;height:4px;opacity:.01;pointer-events:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointer}
 #tape{position:fixed;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.35;
@@ -70,7 +74,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 #ctl #sleep.holding{color:#fff;border-color:#ff5a78;background:linear-gradient(90deg,rgba(190,10,40,.8) 50%,rgba(10,4,12,.55) 50%) right/200% 100%;animation:eggfill 1.4s linear forwards}
 @keyframes eggfill{to{background-position:left}}
 #card button:focus-visible{outline:2px solid #2a1740;outline-offset:3px}
-#say{position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;padding:0 20px}
+#say{position:fixed;left:0;right:0;top:calc(96px + env(safe-area-inset-top));text-align:center;pointer-events:none;padding:0 20px;display:flex;flex-direction:column;align-items:center}
 #stage{position:fixed;left:0;right:0;top:calc(108px + env(safe-area-inset-top));font-family:var(--display);font-size:clamp(18px,3.2vw,30px);letter-spacing:.5em;margin-right:-.5em;
   background:linear-gradient(180deg,#fff 0%,#ffd9ec 38%,#8be9ff 62%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 0 14px rgba(255,160,210,.55));opacity:0;transform:translateY(8px);transition:opacity .9s,transform .9s}
@@ -86,6 +90,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 #hint.ok{font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;font-weight:600;font-size:18px;letter-spacing:.02em;color:#10240f;background:#d8ffd0;border-color:#fff;text-shadow:none;box-shadow:0 0 30px -2px #b9ffae}
 #skip{display:block;margin:8px auto 0;pointer-events:auto;font:inherit;font-size:15px;letter-spacing:.14em;color:rgba(255,255,255,.75);background:rgba(10,4,12,.5);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 12px 3px;cursor:pointer;text-transform:uppercase;touch-action:manipulation}
 #skip[hidden]{display:none}
+#say #stage{position:static;order:9;margin-top:10px}
+#say #hint{font-size:17px;margin-top:0;padding:5px 14px 4px;max-width:520px}
+#say #hint.step{padding:7px 16px 8px}
+#say #hint.step small{font-size:12px;margin-bottom:1px}
+#say #hint.step b{font-size:15.5px}
+#say #hint.step span{font-size:13.5px;margin-top:1px}
+#say #hint.ok{font-size:15px}
+#skip,#hintb{font-size:13px !important;margin-top:6px !important}
 #hintb{display:block;margin:8px auto 0;pointer-events:auto;font:inherit;font-size:15px;letter-spacing:.2em;color:#fff;background:rgba(10,4,12,.6);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:4px 14px 3px;cursor:pointer;text-transform:uppercase;touch-action:manipulation;animation:hintin .6s ease both}
 #hintb[hidden]{display:none}
 @keyframes hintin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -125,7 +137,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 #worlds button.locked{color:#cfc6d6;border-style:dashed}
 #worlds button.done:not(.on){color:#fff}
 #worlds button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media (max-width:560px){ #hint{font-size:18px;letter-spacing:.1em;border-radius:18px} .osd{font-size:15px} #worlds button{font-size:14px;padding:6px 9px 5px} #say{bottom:calc(100px + env(safe-area-inset-bottom))} }
+@media (max-width:560px){ #hint{font-size:18px;letter-spacing:.1em;border-radius:18px} .osd{font-size:15px} #worlds button{font-size:14px;padding:6px 9px 5px} #say{top:calc(104px + env(safe-area-inset-top))} }
 </style>
 </head>
 <body>
@@ -165,6 +177,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 <dt>Levels</dt><dd>The names at the bottom are levels. Each one is a new egg with its own song. An egg starts with almost no sound and only half of its song. Wake its 7 sounds to hatch it: that opens the whole song and unlocks the next level. Every level takes more playing than the last.</dd>
 <dt>REC · MUTE · SLEEP</dt><dd>REC saves what you play. SLEEP lets it dream quietly; tap WAKE to bring the beat back.</dd>
 <dt>Start over</dt><dd>The pearl remembers what you woke, on this device. To forget it all and go back to an egg, hold SLEEP until it fills red, or use the button below. This can't be undone.</dd>
+<dt>Bonus round</dt><dd>Some levels hide a bonus round. When everything is awake, keep playing and the ring fills one more time. Then tap ✦ BONUS at the bottom: a second remix of the song plays and the whole picture changes. Tap it again to go back.</dd>
 <dt>Hint</dt><dd>If nothing new has happened for a while, a small HINT? button appears. Tap it and the pearl points at what to do next. Ignore it and nothing changes.</dd>
 <dt>The BPM number</dt><dd>Drag it up or down to change the speed. Double-tap to put it back.</dd>
 </dl>
@@ -181,7 +194,9 @@ const WORLDS = [   // in level order: you hatch one to open the next
   { name:'OUIJA CAT', pupil:'slit', voice:'glass', vname:'GLASS',   bg:'bg2', pearl:'p2', bed:'hit-noir', hit:true, bars:32, key:'C', root:48, bass:36, bpm:184, kit:2, slit:true, hue:[90,240,220],  hue2:[255,90,170],  cuts:[0.0117,1.316,2.6205,3.9202,5.2307,6.5287,7.8403,9.1384,10.4486,11.7476,13.0573,14.3563,15.6658,16.9676,18.2745,19.5763,20.8829,22.1847,23.4916,24.7934,26.0995,27.3986,28.7098,30.0079,31.3183,32.6166,33.927,35.2262,36.5316,37.8349,39.14,40.4472,41.7515], kick:[0,6,16,26] },
   { name:'MIDNIGHT SHOCKER', pupil:'round', voice:'veil', vname:'VEIL', bg:'bg9', pearl:'p9', bed:'hit-midnight', hit:true, bars:16, key:'A', root:45, bass:33, bpm:119.98, kit:3, hue:[80,215,200], hue2:[255,130,90], cuts:[0.0077,2.0087,4.0086,6.0105,8.014,10.0148,12.015,14.0133,16.0122,18.0119,20.0125,22.0119,24.0142,26.0146,28.013,30.0128,32.0139], kick:[0,10,16,22] },
   { name:'HEY GOD', pupil:'goat', voice:'stab', vname:'STAB',    bg:'bg4', pearl:'p4', bed:'hit-heygod', hit:true, bars:16, key:'B',  root:47, bass:35, bpm:129.27, kit:4, hue:[190,215,255], hue2:[255,60,80],   cuts:[-0.0012,1.8653,3.7219,5.5773,7.4333,9.29,11.1498,13.0069,14.8637,16.7214,18.5766,20.4338,22.288,24.1469,25.9974,27.854,29.7106], kick:[0,10,16,22] },
-  { name:'WIGGLE SQUISHY', pupil:'double', voice:'glass', vname:'GLASS', bg:'bg10', pearl:'p10', bed:'hit-wiggle', hit:true, bars:16, key:'D♯', root:51, bass:39, bpm:133.04, kit:2, hue:[120,255,175], hue2:[255,90,205], cuts:[0.0137,1.8159,3.621,5.4251,7.2284,9.0325,10.837,12.6416,14.4458,16.2498,18.0548,19.8577,21.6607,23.4656,25.2705,27.0668,28.8757], kick:[0,6,16,26,28] },
+  { name:'WIGGLE SQUISHY', pupil:'double', voice:'glass', vname:'GLASS', bg:'bg10', pearl:'p10', bed:'hit-wiggle', hit:true, bars:16, key:'D♯', root:51, bass:39, bpm:133.04, kit:2, hue:[120,255,175], hue2:[255,90,205], cuts:[0.0137,1.8159,3.621,5.4251,7.2284,9.0325,10.837,12.6416,14.4458,16.2498,18.0548,19.8577,21.6607,23.4656,25.2705,27.0668,28.8757], kick:[0,6,16,26,28],
+    // bonus round: the other half of the song (4 bars of breakdown, then the second drop), played drop first
+    bonus:{ bed:'hit-wiggle2', chop:4, order:[4,5,6,7,8,9,10,11,0,1,2,3,8,9,10,11], cuts:[0.0103,1.8151,3.62,5.4207,7.2236,9.0262,10.8302,12.6383,14.4368,16.2399,18.0418,19.8445,21.6454] } },
   { name:'HIS CROWN', pupil:'slit', voice:'bell', vname:'BELL', bg:'bg6', pearl:'p6', bed:'hit-hiscrown', hit:true, bars:32, key:'A', root:45, bass:33, bpm:160.0, kit:2, slit:true, hue:[255,70,80], hue2:[255,200,225], cuts:[0.0067,1.5072,3.0078,4.5069,6.0073,7.5072,9.0073,10.5081,12.0052,13.5078,15.0087,16.5073,18.0095,19.5085,21.0081,22.5068,24.0089,25.5095,27.009,28.5073,30.0083,31.5075,33.0084,34.5074,36.0079,37.5081,39.0079,40.5073,42.0082,43.508,45.008,46.5085,48.0085], kick:[0,10,16,26] },
   { name:'SIX SEVEN', pupil:'star', voice:'dust', vname:'CHIME', bg:'bg7', pearl:'p7', bed:'hit-sixseven', hit:true, bars:32, key:'A', root:45, bass:33, bpm:165.9, kit:1, hue:[205,180,255], hue2:[255,205,230], cuts:[0.0045,1.4567,2.8987,4.349,5.7854,7.2376,8.682,10.1292,11.5733,13.0186,14.4651,15.9093,17.3551,18.8015,20.2489,21.6914,23.1372,24.5844,26.0266,27.4752,28.9222,30.3691,31.8086,33.2571,34.7049,36.1659,37.6132,39.0508,40.4921,41.9319,43.3772,44.818,46.2828], kick:[0,6,16,26] },
   { name:'BLOOD MOON', pupil:'round', voice:'bell', vname:'BELL',   bg:'bg1', pearl:'p1', bed:'hit-bloodmoon', hit:true, bars:32, key:'B',  root:47, bass:35, bpm:177.96, kit:1, hue:[255,42,85],   hue2:[255,150,190], cuts:[0.0219,1.3651,2.7137,4.0602,5.4076,6.7556,8.1042,9.4529,10.8007,12.1479,13.4955,14.8444,16.1955,17.5468,18.8977,20.2468,21.5932,22.9351,24.2829,25.6315,26.9837,28.3331,29.6817,31.0323,32.3782,33.7338,35.0755,36.4311,37.7776,39.1262,40.4748,41.8268,43.1755], kick:[0,10,16,26] },
@@ -237,9 +252,11 @@ function hintFor(){
   if(!ready) return LESSONS[0];
   const l = LESSONS.find(l => !isDone(l) && stage >= l.from && (l.tier||1) <= tier);
   if(stage<LAYERS.length) return (l && l.id!=='world') ? l : { id:'fill', text:'Keep tapping the pearl until the ring around it is full.', get:'A new sound wakes up. '+(LAYERS.length-stage)+' more and it hatches.' };
+  if(WORLDS[world].bonus && bonusOpen===1 && !bonusOn) return { id:'bonus', text:'Tap ✦ BONUS at the bottom.', get:'A second remix of the song, and the whole picture changes.' };
   const nx=world+1;
   if(nx<WORLDS.length && !prog[WORLDS[nx].name]) return { id:'world', nx, text:'Tap LEVEL '+(nx+1)+' at the bottom.', get:'A new egg with a new song.' };
   if(l && l.id!=='world') return l;
+  if(tier>=3 && WORLDS[world].bonus && !bonusOpen) return { id:'fill', text:'Keep playing the pearl. The ring is filling one more time.', get:'A bonus round is hiding on this level.' };
   if(tier<3) return { id:'fill', text:'Keep playing the pearl. The ring around it is filling again.', get:'More is hiding inside.' };
   return { id:'free', text:'Everything here is awake. Play it, or pick another level at the bottom.', get:'Nothing left to unlock on this level.' };
 }
@@ -247,7 +264,7 @@ function showHint(){
   endHint(); const l=hintL=hintFor(), h=$('hint'), now=performance.now();
   h.className='step'; h.innerHTML='<small>HINT</small><b>'+egg(l.text)+'</b><span>→ '+l.get+'</span>';
   $('skip').hidden=true; $('hintb').hidden=true; progAt=now; hintUntil=now+HINT_SHOW; sayUntil=hintUntil; clearTimeout(say._t); say._t=setTimeout(()=>{ endHint(); refreshHint(); }, HINT_SHOW);
-  const b = l.id==='world' ? $('w'+l.nx) : l.id==='form' ? $('formb') : null;
+  const b = l.id==='world' ? $('w'+l.nx) : l.id==='form' ? $('formb') : l.id==='bonus' ? $('bonusb') : null;
   if(b){ b.classList.add('pulse'); try{ b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}); }catch(e){} }
 }
 function hintTick(){ const b=$('hintb'), want = !hintL && !dreaming && !rec && !(loading && !ready) && $('card').hidden && $('door').hidden && performance.now()-progAt>HINT_WAIT; if(b.hidden===want) b.hidden=!want; }
@@ -259,7 +276,7 @@ function refreshHint(){
   else if(rec) t = 'recording · press the red button again to save';
   else if(dreaming) t = 'dreaming · press wake to bring the beat back';
   else { l=lesson();
-    t = l ? '' : stage===LAYERS.length-1 ? 'keep playing · one more sound and it hatches' : stage<LAYERS.length ? 'keep playing · when the ring is full, sound '+(stage+1)+' of 7 wakes' : tier<3 ? 'all 7 are awake · keep playing, more is hiding' : 'everything is awake · play'; }
+    t = l ? '' : stage===LAYERS.length-1 ? 'keep playing · one more sound and it hatches' : stage<LAYERS.length ? 'keep playing · when the ring is full, sound '+(stage+1)+' of 7 wakes' : tier<3 ? 'all 7 are awake · keep playing, more is hiding' : (WORLDS[world].bonus && !bonusOpen) ? 'everything is awake · keep playing, one more thing is hiding' : 'everything is awake · play'; }
   h.className = l ? 'step' : '';
   if(l){ const n=LESSONS.indexOf(l)+1; h.innerHTML = '<small>'+(l.tier?'NEW':'STEP '+n+' OF '+FIRST)+'</small><b>'+egg(l.text)+'</b><span>→ '+l.get+'</span>'; }
   else h.textContent = t;
@@ -287,13 +304,13 @@ const prog = {};
 if(saved){
   if(saved.v!==2) saved = { v:2, world:0, prog:{ 'OUIJA CAT':{stage:saved.stage|0, tier:saved.tier|0||1, form:saved.form} }, tempoMul:saved.tempoMul };   // a save from before levels
   Object.assign(prog, saved.prog||{});
-  const p = prog[(WORLDS[saved.world]||WORLDS[0]).name] || {}; saved.stage=p.stage|0; saved.tier=p.tier||1; saved.form=p.form;
+  const p = prog[(WORLDS[saved.world]||WORLDS[0]).name] || {}; saved.stage=p.stage|0; saved.tier=p.tier||1; saved.form=p.form; saved.bonus=p.bonus|0;
 }
 const hatchedAt = i => ((prog[WORLDS[i].name]||{}).stage|0) >= 7;
 const isOpen = i => i===0 || hatchedAt(i-1);
 const hard = () => 1 + world*.3;          // each level takes more playing to wake
 let hatched=false, formNow='pearl', hatchT=-1, hatchFly=1, flash=0; const shards=[];
-function save(){ prog[WORLDS[world].name]={stage,tier,form:formNow,gold}; try{ localStorage.setItem('pearl.state', JSON.stringify({v:2,world,prog,vari,muted,tempoMul,bandOff,at:Date.now()})); }catch(e){} }
+function save(){ prog[WORLDS[world].name]={stage,tier,form:formNow,gold,bonus:bonusOpen}; try{ localStorage.setItem('pearl.state', JSON.stringify({v:2,world,prog,vari,muted,tempoMul,bandOff,at:Date.now()})); }catch(e){} }
 // slowing a song world down also lowers its pitch, like a slowdance cut; everything else retunes to follow
 const tune = () => WORLDS[world].hit ? 12*Math.log2(tempoMul) : 0;
 const OSD = "'VT323','Menlo','Courier New',monospace";
@@ -350,6 +367,7 @@ async function initAudio(){
   chopBus=ac.createGain(); chopBus.gain.value=.85; chopBus.connect(master); { const cv2=ac.createGain(); cv2.gain.value=.22; chopBus.connect(cv2); cv2.connect(verb); }
   spec=new Uint8Array(analyser.frequencyBinCount);
   bedGain.connect(lg.hum); lg.hum.connect(duck); lg.hum.connect(verb);
+  bonusSend=ac.createGain(); bonusSend.gain.value=0; bedGain.connect(bonusSend); bonusSend.connect(delay);     // bonus round: the song gets an echo
   lg.hats.connect(drumBus); lg.kick.connect(drumBus); lg.snare.connect(drumBus); lg.perc.connect(drumBus);
   const sv=ac.createGain(); sv.gain.value=.16; lg.snare.connect(sv); lg.perc.connect(sv); sv.connect(verb);
   lg.bass.connect(bassDrive); const bg=ac.createGain(); bg.gain.value=.8; bassDrive.connect(bg); bg.connect(drumLP);
@@ -393,10 +411,12 @@ function startBed(){
   if(stage>=7) startChoir();
 }
 let hitDue=false, hitBar=0;
+let bonusOpen=0, bonusOn=false, bonusSend=null;      // bonusOpen: 0 hidden, 1 unlocked, 2 unlocked and visited
+const BON = () => bonusOn && WORLDS[world].bonus || null;
 const LEAD=.006;                 // every song cut begins this long before its first beat
 function fireBar(t){
-  const W=WORLDS[world], b=buf[W.bed]; if(!b) return false;
-  const songBar=240/W.bpm, myBar=16*stepDur, k=hitBar%(hatched?W.bars:W.bars/2), off=W.offs?W.offs[k]:LEAD+k*songBar;
+  const W=WORLDS[world], B=BON(), b=buf[B?B.bed:W.bed]; if(!b) return false;
+  const songBar=240/W.bpm, myBar=16*stepDur, k=B?B.order[hitBar%B.order.length]:hitBar%(hatched?W.bars:W.bars/2), off=B?B.cuts[k]:W.offs?W.offs[k]:LEAD+k*songBar;
   const s=ac.createBufferSource(); s.buffer=b; s.playbackRate.value=songBar/myBar; const g=ac.createGain(); s._g=g; s.connect(g); g.connect(bedLP);
   const t0=Math.max(ac.currentTime,t-.003);
   g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(1,t0+.003); g.gain.setValueAtTime(1,t+myBar-.004); g.gain.linearRampToValueAtTime(0,t+myBar+.03);
@@ -533,7 +553,8 @@ function schedule(){
 const need = s => (5 + s*2)*hard();
 function feed(a){
   if(!ready) return; if(gold && !hatched) a*=2;
-  if(stage>=LAYERS.length){ if(tier<3 && !dreaming){ energy+=a; if(energy>=tierNeed()){ energy=0; tier++; tierUp(); } } return; }
+  if(stage>=LAYERS.length){ if(tier<3 && !dreaming){ energy+=a; if(energy>=tierNeed()){ energy=0; tier++; tierUp(); } }
+    else if(!dreaming && WORLDS[world].bonus && !bonusOpen){ energy+=a; if(energy>=tierNeed()){ energy=0; openBonus(); } } return; }
   energy += a;
   if(energy >= need(stage)){ energy=0; unlock(); }
 }
@@ -568,8 +589,8 @@ function toggleBand(b){
 }
 // a chop: one half-bar of the song, replayed on the grid
 function playChop(i,t,steps=8){
-  const W=WORLDS[world], b=buf[W.bed]; if(!b) return;
-  const myBar=16*stepDur, songBar=W.hit?240/W.bpm:myBar, rate=songBar/myBar, off=(W.offs?W.offs[i>>1]+(i&1)*songBar/2:(W.hit?LEAD:4)+i*songBar/2), dur=steps*stepDur;
+  const W=WORLDS[world], B=BON(), b=buf[B?B.bed:W.bed]; if(!b) return;
+  const myBar=16*stepDur, songBar=W.hit?240/W.bpm:myBar, rate=songBar/myBar, off=(B?B.cuts[B.chop+(i>>1)]+(i&1)*songBar/2:W.offs?W.offs[i>>1]+(i&1)*songBar/2:(W.hit?LEAD:4)+i*songBar/2), dur=steps*stepDur;
   const s=ac.createBufferSource(); s.buffer=b; s.playbackRate.value=rate; const g=ac.createGain(); s.connect(g); g.connect(chopBus);
   const t0=Math.max(ac.currentTime,t); g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(1,t0+.003); g.gain.setValueAtTime(1,t0+dur-.02); g.gain.linearRampToValueAtTime(0,t0+dur);
   s.start(t0,off); s.stop(t0+dur+.02); visQ.push({t:t0,k:'chop',v:1,i});
@@ -583,7 +604,7 @@ function remember(){          // called once on waking, when a past visit left t
   if(n>=LAYERS.length) hatched=true; else gold=!!(prog[WORLDS[world].name]||{}).gold;
   stage = n-1; unlock();
   if(n>=LAYERS.length && saved.tier>1){ tier=Math.min(3,saved.tier|0); Object.assign(bandOff,saved.bandOff||{}); for(const k in bandG) bandG[k].gain.value=bandOff[k]?0:1; tierUp(true); formNow = saved.form==='pearl' ? 'pearl' : 'eye'; eye.open = 0; formUI(); }
-  save(); levelUI(); say('it remembers you');
+  bonusOpen = hatched ? saved.bonus|0 : 0; bonusUI(); save(); levelUI(); say('it remembers you');
 }
 function osd(){
   const W=WORLDS[world];
@@ -610,7 +631,28 @@ function enterLevel(){ bump();
   $('form').textContent = tier>1 ? '3 HEADED WORM GOD' : FORMS[stage]; $('films').style.opacity=(.1+.9*stage/LAYERS.length).toFixed(2);
   $('stage').innerHTML='LEVEL '+(world+1)+' · '+W.name+'<small>'+(gold?'a golden egg · it wakes twice as fast':fresh?'a new egg · wake its 7 sounds to hatch it':hatched?'hatched':'still an egg · '+stage+' of 7 awake')+'</small>';
   $('stage').classList.add('show'); clearTimeout(unlock._t); unlock._t=setTimeout(()=>$('stage').classList.remove('show'),4200);
-  formUI();
+  bonusOpen = hatched ? p.bonus|0 : 0; bonusOn=false; bonusFx(); formUI(); bonusUI();
+}
+function bonusUI(){ const b=$('bonusb'); if(!b) return; b.hidden = !(WORLDS[world].bonus && bonusOpen && hatched); b.textContent = bonusOn ? '✦ BONUS ON' : '✦ BONUS'; b.classList.toggle('on',bonusOn); b.classList.toggle('glow', bonusOpen===1 && !bonusOn); }
+function bonusFx(){ document.body.classList.toggle('bonus',bonusOn); if(bonusSend) bonusSend.gain.setTargetAtTime(bonusOn?.2:0, ac.currentTime, .2); }
+function banner(a,b){ $('stage').innerHTML=a+'<small>'+b+'</small>'; $('stage').classList.add('show'); clearTimeout(unlock._t); unlock._t=setTimeout(()=>$('stage').classList.remove('show'),4200); }
+function openBonus(){     // the ring filled one more time on a level that hides a bonus round
+  const t=ac.currentTime, W=WORLDS[world]; bonusOpen=1; bump();
+  [0,2,4,6,8,10].forEach((d,i)=>voice(mtof(tune()+W.root+12+SCALE[d]),t+i*.07,.45,(i-2.5)*.3,.9)); six(t+.5,.5);
+  burst(P.cx,P.cy,reduceMotion?50:240,P.R*1.2,true); ring(P.cx,P.cy,P.R,1); ring(P.cx,P.cy,P.R*1.6,.8); ring(P.cx,P.cy,P.R*2.2,.6);
+  for(let i=0,n=reduceMotion?3:10;i<n;i++) peepSomewhere(.2+i*.08);
+  banner('✦ BONUS ROUND ✦','a second remix is open · tap ✦ BONUS at the bottom');
+  loadBuf(W.bonus.bed,`media/a/${W.bonus.bed}.flac`).catch(()=>{});
+  save(); bonusUI(); refreshHint(); try{ $('bonusb').scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}); }catch(e){}
+}
+async function setBonus(on){
+  const W=WORLDS[world], B=W.bonus; if(!B || !bonusOpen || !ready) return;
+  if(on && !buf[B.bed]){ say('the bonus round is waking…',6000); const w0=world; try{ await loadBuf(B.bed,`media/a/${B.bed}.flac`); }catch(e){ say('the bonus round would not load · try again',4000); return; } if(world!==w0) return; }
+  bonusOn=on; if(on) bonusOpen=2; hitDue=true; bonusFx(); bonusUI(); save(); bump();
+  burst(P.cx,P.cy,reduceMotion?40:160,P.R,true); ring(P.cx,P.cy,P.R,1); ring(P.cx,P.cy,P.R*1.7,.7);
+  if(on) for(let i=0,n=reduceMotion?3:12;i<n;i++) peepSomewhere(i*.07);
+  if(on) banner('✦ BONUS ROUND ✦','the second remix · the other half of the song'); else banner(W.name,'back to the first remix');
+  say(on?'bonus round · tap ✦ BONUS again to go back':'back to the first remix',3200);
 }
 function setWorld(i,first){
   if(!first && !isOpen(i)){ say('hatch level '+i+' first · '+WORLDS[i-1].name,2600,'warn'); return; }
@@ -625,6 +667,7 @@ function setWorld(i,first){
   if(!first){ save(); learn('world'); refreshHint(); }
 }
 { const b=document.createElement('button'); b.id='formb'; b.hidden=true; b.addEventListener('click',e=>{ e.stopPropagation(); setForm(formNow==='eye'?'pearl':'eye'); }); $('worlds').appendChild(b); }
+{ const b=document.createElement('button'); b.id='bonusb'; b.hidden=true; b.addEventListener('click',e=>{ e.stopPropagation(); setBonus(!bonusOn); }); $('worlds').appendChild(b); }
 WORLDS.forEach((w,i)=>{ const b=document.createElement('button'); b.textContent=w.name; b.id='w'+i; b.addEventListener('click',e=>{e.stopPropagation(); if(i!==world) setWorld(i);}); $('worlds').appendChild(b); });
 
 /* ================= VISUALS ================= */
@@ -693,7 +736,7 @@ function miniEye(x,y,r,open,W,opt={}){
   lid(); g.fillStyle='#fbf6fa'; g.fill(); g.save(); g.clip();
   const ix=x+dx*r*.4, iy=y+dy*r*.22, ir=r*.52;
   let q=g.createRadialGradient(ix,iy,ir*.15,ix,iy,ir); q.addColorStop(0,`rgb(${hr},${hg},${hb})`); q.addColorStop(.8,`rgb(${hr*.5|0},${hg*.5|0},${hb*.5|0})`); q.addColorStop(1,'#0a0414'); g.fillStyle=q; g.beginPath(); g.arc(ix,iy,ir,0,6.283); g.fill();
-  const pk=clamp(.42+pulse.kick*.25,.3,.8), pu=W.pupil||'round'; g.fillStyle='#000'; g.beginPath();
+  const pk=clamp(.42+pulse.kick*.25,.3,.8), pu=(bonusOn?'star':W.pupil)||'round'; g.fillStyle='#000'; g.beginPath();
   if(pu==='slit') g.ellipse(ix,iy,ir*pk*.36,ir*.92,0,0,6.283); else if(pu==='goat') g.ellipse(ix,iy,ir*.86,ir*pk*.42,0,0,6.283); else g.arc(ix,iy,ir*pk,0,6.283); g.fill();
   g.fillStyle='rgba(255,255,255,.9)'; g.beginPath(); g.arc(ix-ir*.3,iy-ir*.36,ir*.17,0,6.283); g.fill();
   q=g.createLinearGradient(0,y-h,0,y+h); q.addColorStop(0,'rgba(30,14,50,.55)'); q.addColorStop(.4,'rgba(30,14,50,0)'); g.fillStyle=q; g.fillRect(x-r,y-h,r*2,h*2);
@@ -705,7 +748,7 @@ const lifeOpen = (age,life) => { let o=clamp(Math.min(age/.22,(life-age)/.22),0,
 function peep(x,y,r,life,delay=0){ if(peeps.length<40) peeps.push({x:clamp(x,r+8,P.w-r-8),y:clamp(y,r+60,P.h-r-120),r,age:-delay,life}); }
 function peepSomewhere(delay=0){ const a=rand(0,6.283), d=rand(P.R*1.9,Math.max(P.w,P.h)*.56); peep(P.cx+Math.cos(a)*d,P.cy+Math.sin(a)*d*.9,P.R*rand(.09,.2),rand(2.2,4.4),delay); }
 function drawPeeps(dt,W){
-  if(hatched && !dreaming && hatchT<0 && T>nextPeep){ const n=reduceMotion?1:1+Math.floor(Math.random()*(1.5+world*.6)); for(let i=0;i<n;i++) peepSomewhere(i*.12); nextPeep=T+rand(7,15)/(1+world*.1); }
+  if(hatched && !dreaming && hatchT<0 && T>nextPeep){ const n=reduceMotion?1:1+Math.floor(Math.random()*(1.5+world*.6)); for(let i=0;i<n;i++) peepSomewhere(i*.12); nextPeep=T+rand(7,15)/(1+world*.1)/(bonusOn?5:1); }
   for(let i=peeps.length-1;i>=0;i--){ const q=peeps[i]; q.age+=dt; if(q.age<0) continue; if(q.age>q.life){ peeps.splice(i,1); continue; } miniEye(q.x,q.y,q.r*(1+pulse.kick*.08),lifeOpen(q.age,q.life),W,{glow:true}); }
 }
 // the patterns on the shells
@@ -832,7 +875,7 @@ function drawEye(cx,cy,R,W,dt,charge){
   g.globalCompositeOperation='lighter'; g.strokeStyle=`rgba(${h2r},${h2g},${h2b},${.3+pulse.snare*.45+pulse.tap*.3})`; g.lineWidth=ir*.035; g.beginPath(); g.arc(0,0,pr+ir*.06+(ir-pr)*.22,0,6.283); g.stroke();
   g.globalCompositeOperation='source-over';
   // the pupil: a slit in the cat and toad worlds
-  const pu=W.pupil||(W.slit?'slit':'round'), nar=clamp(.24+eye.stare*.55+pulse.kick*.3+(1-eo)*.5,.2,1);
+  const pu=(bonusOn?'star':W.pupil)||(W.slit?'slit':'round'), nar=clamp(.24+eye.stare*.55+pulse.kick*.3+(1-eo)*.5,.2,1);
   g.save(); if(pu==='slit') g.scale(nar,1.3); else if(pu==='goat') g.scale(1.5,nar*.8);
   q=g.createRadialGradient(0,0,0,0,0,pr*1.08); q.addColorStop(0,'#000'); q.addColorStop(.86,'#000'); q.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=q; g.beginPath();
   if(pu==='double'){ const sp=pr*(.62+eye.stare*.25); g.arc(-sp,0,pr*.66,0,6.283); g.arc(sp,0,pr*.66,0,6.283); g.fillStyle='#000'; }
@@ -898,6 +941,11 @@ function frame(now){
   { const fs=$('films').style; const sc=reduceMotion?1:1+filmKick*.035+pulse.bass*.015;
     fs.transform=`scale(${sc.toFixed(4)})`; fs.filter=`brightness(${(.8+filmKick*.16+level*.22).toFixed(3)}) saturate(${(1+awake*.35+level*.3).toFixed(3)}) blur(${((1-awake)*2.5).toFixed(2)}px)`; }
   g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,P.w,P.h);
+  // bonus round: the right half of the film becomes a mirror of the left, so the face folds into itself
+  if(bonusOn && bgActive && bgActive.readyState>=2 && bgActive.videoWidth){
+    const vw=bgActive.videoWidth, vh=bgActive.videoHeight, sc=Math.max(P.w/vw,P.h/vh)*1.08, ox=(P.w-vw*sc)/2, oy=(P.h-vh*sc)/2;
+    g.save(); g.globalCompositeOperation='source-over'; g.fillStyle='#000'; g.fillRect(0,0,P.w,P.h); g.globalAlpha=.8; g.drawImage(bgActive,-ox/sc,-oy/sc,(P.w/2)/sc,P.h/sc,0,0,P.w/2,P.h); g.translate(P.w,0); g.scale(-1,1);
+    g.drawImage(bgActive,-ox/sc,-oy/sc,(P.w/2)/sc,P.h/sc,0,0,P.w/2,P.h); g.restore(); }
   // tape tears: strips of the film slip sideways on the snare and on chops
   if(glitch>.04 && !reduceMotion && bgActive && bgActive.readyState>=2 && bgActive.videoWidth){
     const vw=bgActive.videoWidth, vh=bgActive.videoHeight, sc=Math.max(P.w/vw,P.h/vh), ox=(P.w-vw*sc)/2, oy=(P.h-vh*sc)/2;
@@ -938,7 +986,7 @@ function frame(now){
     for(let i=0;i<runes.length;i++){ const a=i/runes.length*6.283+T*.07; g.save(); g.translate(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr); g.rotate(a+1.5708);
       g.fillStyle=`rgba(${hr},${hg},${hb},${.12+awake*.35+pulse.snare*.3})`; g.fillText(runes[i],0,0); g.restore(); }
     // feed meter
-    if(stage<LAYERS.length || tier<3){ g.strokeStyle=`rgba(255,255,255,.75)`; g.lineWidth=2; g.beginPath(); g.arc(cx,cy,R*1.14,-1.5708,-1.5708+6.283*clamp(energy/(stage<LAYERS.length?need(stage):tierNeed()),0,1)); g.stroke();
+    if(stage<LAYERS.length || tier<3 || (WORLDS[world].bonus && !bonusOpen)){ g.strokeStyle=`rgba(255,255,255,.75)`; g.lineWidth=2; g.beginPath(); g.arc(cx,cy,R*1.14,-1.5708,-1.5708+6.283*clamp(energy/(stage<LAYERS.length?need(stage):tierNeed()),0,1)); g.stroke();
       g.strokeStyle='rgba(255,255,255,.1)'; g.lineWidth=1; g.beginPath(); g.arc(cx,cy,R*1.14,0,6.283); g.stroke(); }
   }
   // scope ring: the sound drawn around the pearl
@@ -1064,7 +1112,7 @@ function frame(now){
       else if(l.id==='band' && bands[1].r){ gx=bands[1].x; gy=bands[1].y; press = ph<.5 ? 0 : ph<.62 ? 1 : 0; }
       else if(l.id==='chop' && chops[2].r){ gx=chops[2].x; gy=chops[2].y; press = ph<.5 ? 0 : ph<.62 ? 1 : 0; }
       if(hintL){ const onPearl = gx==null || ['tap','fill','pitch','stroke','hold'].includes(l.id), hx=onPearl?cx:gx, hy=onPearl?cy:gy, hr=onPearl?P.R*1.22:Math.max(30,P.R*.3), pu=.5+.5*Math.sin(T*6);
-        if(l.id!=='world' && l.id!=='form' && l.id!=='free'){ g.globalCompositeOperation='source-over'; g.strokeStyle=`rgba(255,255,255,${(.45+.5*pu).toFixed(3)})`; g.lineWidth=3+3*pu; g.setLineDash([10,8]); g.lineDashOffset=-T*30; g.beginPath(); g.arc(hx,hy,hr+pu*6,0,6.283); g.stroke(); g.setLineDash([]); g.globalCompositeOperation='lighter'; } }
+        if(l.id!=='world' && l.id!=='form' && l.id!=='bonus' && l.id!=='free'){ g.globalCompositeOperation='source-over'; g.strokeStyle=`rgba(255,255,255,${(.45+.5*pu).toFixed(3)})`; g.lineWidth=3+3*pu; g.setLineDash([10,8]); g.lineDashOffset=-T*30; g.beginPath(); g.arc(hx,hy,hr+pu*6,0,6.283); g.stroke(); g.setLineDash([]); g.globalCompositeOperation='lighter'; } }
       if(gx!=null){
         g.globalCompositeOperation='source-over';
         const fr=Math.max(15,P.R*.115)*(press?.82:1.12), fa=press?1:.8;
@@ -1257,7 +1305,7 @@ function setDream(d){
   b.addEventListener('dblclick',()=>{ if(!ready) return; tempoMul=1; apply(); settle(); }); }
 if(saved && saved.tempoMul>=.6 && saved.tempoMul<=1.3) tempoMul=saved.tempoMul;
 setWorld(saved && WORLDS[saved.world] && isOpen(saved.world) ? saved.world : 0, true); levelUI();
-window.__pearl = { get stage(){return stage}, get knocks(){return knocks}, get eyes(){return peeps.length}, feed, get ready(){return ready}, P, hint:{ show:showHint, get on(){return !!hintL}, due(){ progAt=performance.now()-HINT_WAIT-1; } },
+window.__pearl = { get stage(){return stage}, get knocks(){return knocks}, get eyes(){return peeps.length}, feed, get ready(){return ready}, P, bonus:{ get open(){return bonusOpen}, get on(){return bonusOn}, set:setBonus }, hint:{ show:showHint, get on(){return !!hintL}, due(){ progAt=performance.now()-HINT_WAIT-1; } },
   // for testing: jump to level i (0-based) as an egg with st sounds awake (7 = hatched), tier t
   egg(i,st=1,t=1,g=false){ save(); for(let k=0;k<i;k++){ const n=WORLDS[k].name; if(!(prog[n]&&prog[n].stage>=7)) prog[n]={stage:7,tier:1}; } prog[WORLDS[i].name]={stage:st,tier:t,gold:g}; const w=world; world=-1; world=w; setWorld(i); if(g) gold=true; } };
 </script>
