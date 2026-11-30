@@ -86,6 +86,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 #hint.ok{font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;font-weight:600;font-size:18px;letter-spacing:.02em;color:#10240f;background:#d8ffd0;border-color:#fff;text-shadow:none;box-shadow:0 0 30px -2px #b9ffae}
 #skip{display:block;margin:8px auto 0;pointer-events:auto;font:inherit;font-size:15px;letter-spacing:.14em;color:rgba(255,255,255,.75);background:rgba(10,4,12,.5);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 12px 3px;cursor:pointer;text-transform:uppercase;touch-action:manipulation}
 #skip[hidden]{display:none}
+#hintb{display:block;margin:8px auto 0;pointer-events:auto;font:inherit;font-size:15px;letter-spacing:.2em;color:#fff;background:rgba(10,4,12,.6);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:4px 14px 3px;cursor:pointer;text-transform:uppercase;touch-action:manipulation;animation:hintin .6s ease both}
+#hintb[hidden]{display:none}
+@keyframes hintin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#worlds button.pulse,#worlds button.glow{color:#fff;border-style:solid;border-color:#fff;animation:hintpulse 1s ease-in-out infinite}
+@keyframes hintpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.0)}50%{box-shadow:0 0 18px 3px rgba(255,255,255,.85)}}
 #door{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(3,1,4,.6);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
   padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));touch-action:pan-y;transition:opacity .5s}
 #door[hidden]{display:none}
@@ -131,7 +136,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 <div class="osd" id="brand"><b>THE PEARL</b> <span>HALF HUMAN · <span id="form">EGG</span></span></div>
 <div class="osd" id="chan">LV <span id="chn">00</span> <i id="chname">ASLEEP</i><br><span id="bpm">— BPM</span></div>
 <div id="ctl"><input id="vol" type="range" min="0" max="100" value="80" aria-label="Volume"><button id="rec" aria-pressed="false">REC</button><button id="mute" aria-pressed="false">MUTE</button><button id="sleep" title="Tap: dream quietly. Hold: start over as an egg.">SLEEP</button><button id="help" aria-label="How to play">?</button></div>
-<div id="say"><div id="stage">&nbsp;</div><div id="hint">tap it to begin</div><button id="skip" hidden>skip the guide</button></div>
+<div id="say"><div id="stage">&nbsp;</div><div id="hint">tap it to begin</div><button id="skip" hidden>skip the guide</button><button id="hintb" hidden>hint?</button></div>
 <div id="worlds"></div>
 <div id="door" hidden role="dialog" aria-label="Welcome to The Pearl"><div>
 <h1>THE PEARL</h1>
@@ -160,6 +165,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointe
 <dt>Levels</dt><dd>The names at the bottom are levels. Each one is a new egg with its own song. An egg starts with almost no sound and only half of its song. Wake its 7 sounds to hatch it: that opens the whole song and unlocks the next level. Every level takes more playing than the last.</dd>
 <dt>REC · MUTE · SLEEP</dt><dd>REC saves what you play. SLEEP lets it dream quietly; tap WAKE to bring the beat back.</dd>
 <dt>Start over</dt><dd>The pearl remembers what you woke, on this device. To forget it all and go back to an egg, hold SLEEP until it fills red, or use the button below. This can't be undone.</dd>
+<dt>Hint</dt><dd>If nothing new has happened for a while, a small HINT? button appears. Tap it and the pearl points at what to do next. Ignore it and nothing changes.</dd>
 <dt>The BPM number</dt><dd>Drag it up or down to change the speed. Double-tap to put it back.</dd>
 </dl>
 <button id="cardx">GOT IT</button>
@@ -218,10 +224,34 @@ let guide = true; try{ guide = localStorage.getItem('pearl.guide')!=='off'; }cat
 let repCount = 0, strokeTotal = 0, sayUntil = 0, pitchSeen = 0;
 const isDone = l => learned[l.id] || (l.id==='fill' && stage>=2);
 const lesson = () => guide ? LESSONS.find(l => !isDone(l) && stage >= l.from && (l.tier||1) <= tier) || null : null;
-function learn(id){ if(learned[id]) return; const was = id==='fill' ? (guide?LESSONS[1]:null) : lesson(); learned[id]=1; try{ localStorage.setItem('pearl.learned',JSON.stringify(learned)); }catch(e){}
+function learn(id){ if(learned[id]) return; bump(); const was = id==='fill' ? (guide?LESSONS[1]:null) : lesson(); learned[id]=1; try{ localStorage.setItem('pearl.learned',JSON.stringify(learned)); }catch(e){}
   const l=LESSONS.find(x=>x.id===id);
   if(guide && l && was===l){ say('✓ '+(l.done||l.get), 2200, 'ok'); } else if(performance.now()>sayUntil) refreshHint(); }
 const egg = t => hatched ? t : t.replace(/pearl/g,'egg');
+// Optional hint: after a while with nothing new, a small HINT? button appears. Tapping it points at the next thing to do.
+let hintL=null, hintUntil=0, progAt=performance.now();
+const HINT_WAIT=20000, HINT_SHOW=10000;
+function endHint(){ if(!hintL) return; hintL=null; document.querySelectorAll('#worlds .pulse').forEach(b=>b.classList.remove('pulse')); }
+function bump(){ progAt=performance.now(); $('hintb').hidden=true; endHint(); }
+function hintFor(){
+  if(!ready) return LESSONS[0];
+  const l = LESSONS.find(l => !isDone(l) && stage >= l.from && (l.tier||1) <= tier);
+  if(stage<LAYERS.length) return (l && l.id!=='world') ? l : { id:'fill', text:'Keep tapping the pearl until the ring around it is full.', get:'A new sound wakes up. '+(LAYERS.length-stage)+' more and it hatches.' };
+  const nx=world+1;
+  if(nx<WORLDS.length && !prog[WORLDS[nx].name]) return { id:'world', nx, text:'Tap LEVEL '+(nx+1)+' at the bottom.', get:'A new egg with a new song.' };
+  if(l && l.id!=='world') return l;
+  if(tier<3) return { id:'fill', text:'Keep playing the pearl. The ring around it is filling again.', get:'More is hiding inside.' };
+  return { id:'free', text:'Everything here is awake. Play it, or pick another level at the bottom.', get:'Nothing left to unlock on this level.' };
+}
+function showHint(){
+  endHint(); const l=hintL=hintFor(), h=$('hint'), now=performance.now();
+  h.className='step'; h.innerHTML='<small>HINT</small><b>'+egg(l.text)+'</b><span>→ '+l.get+'</span>';
+  $('skip').hidden=true; $('hintb').hidden=true; progAt=now; hintUntil=now+HINT_SHOW; sayUntil=hintUntil; clearTimeout(say._t); say._t=setTimeout(()=>{ endHint(); refreshHint(); }, HINT_SHOW);
+  const b = l.id==='world' ? $('w'+l.nx) : l.id==='form' ? $('formb') : null;
+  if(b){ b.classList.add('pulse'); try{ b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}); }catch(e){} }
+}
+function hintTick(){ const b=$('hintb'), want = !hintL && !dreaming && !rec && !(loading && !ready) && $('card').hidden && $('door').hidden && performance.now()-progAt>HINT_WAIT; if(b.hidden===want) b.hidden=!want; }
+document.getElementById('hintb').addEventListener('click',e=>{ e.stopPropagation(); showHint(); });
 function setGuide(on){ guide=on; try{ on?localStorage.removeItem('pearl.guide'):localStorage.setItem('pearl.guide','off'); }catch(e){} refreshHint(); }
 function refreshHint(){
   const h=$('hint'); let t, l=null;
@@ -508,7 +538,7 @@ function feed(a){
   if(energy >= need(stage)){ energy=0; unlock(); }
 }
 function unlock(){
-  stage++; const L=LAYERS[stage-1], t=ac.currentTime;
+  stage++; bump(); const L=LAYERS[stage-1], t=ac.currentTime;
   if(L.id==='hum'){ bedGain.gain.setTargetAtTime(.9,t,2.2); droneGain.gain.setTargetAtTime(.5,t,2.5); hit('breath',t,{gain:.5,dest:verb}); }
   if(L.id==='choir'){ startChoir(); if(!hatched){ hatchT=0; const h=t+1; hit('kick'+kv('kick'),h,{gain:1,dest:drumBus}); hit('ohat'+kv('perc'),h,{gain:.8,dest:verb}); sub808(h,0,.9,.9); six(h+stepDur*4,.6); } }
   // a small rite each time: rising bells + bloom
@@ -522,7 +552,7 @@ function unlock(){
   save();
 }
 const tierNeed = () => 20*hard();
-function tierUp(quiet){
+function tierUp(quiet){ bump();
   const t=ac.currentTime, W=WORLDS[world];
   if(!quiet){ [0,4,7,9,7+tier].forEach((d,i)=>voice(mtof(tune()+W.root+12+SCALE[d]),t+i*.08,.45,(i-2)*.35,.9)); six(t+.5,.5);
     burst(P.cx,P.cy,reduceMotion?50:220,P.R*1.2,true); ring(P.cx,P.cy,P.R,1); ring(P.cx,P.cy,P.R*1.6,.8);
@@ -553,7 +583,7 @@ function remember(){          // called once on waking, when a past visit left t
   if(n>=LAYERS.length) hatched=true; else gold=!!(prog[WORLDS[world].name]||{}).gold;
   stage = n-1; unlock();
   if(n>=LAYERS.length && saved.tier>1){ tier=Math.min(3,saved.tier|0); Object.assign(bandOff,saved.bandOff||{}); for(const k in bandG) bandG[k].gain.value=bandOff[k]?0:1; tierUp(true); formNow = saved.form==='pearl' ? 'pearl' : 'eye'; eye.open = 0; formUI(); }
-  say('it remembers you');
+  save(); levelUI(); say('it remembers you');
 }
 function osd(){
   const W=WORLDS[world];
@@ -566,11 +596,11 @@ let bgFlip=false;
 function levelUI(){
   let firstLocked=true;
   WORLDS.forEach((w,i)=>{ const b=$('w'+i); if(!b) return; const open=isOpen(i);
-    b.textContent = open ? (i+1)+' · '+w.name : '🔒 LEVEL '+(i+1); b.classList.toggle('locked',!open); b.classList.toggle('done',hatchedAt(i));
+    b.textContent = open ? (i+1)+' · '+w.name : '🔒 LEVEL '+(i+1); b.classList.toggle('locked',!open); b.classList.toggle('done',hatchedAt(i)); b.classList.toggle('glow', open && i===world+1 && !prog[w.name]);
     b.hidden = !open && !firstLocked; if(!open) firstLocked=false; });
 }
 // every level is its own egg: put the pearl back to however far this one got (a new one starts with only the hum)
-function enterLevel(){
+function enterLevel(){ bump();
   const W=WORLDS[world], p=prog[W.name]||{}, t=ac.currentTime, fresh=!(p.stage>0);
   stage=clamp(p.stage|0,1,LAYERS.length); energy=0; hatched=stage>=LAYERS.length; tier=hatched?clamp(p.tier|0,1,3):1;
   hatchT=-1; shards.length=0; hatchFly=1; formNow = hatched && tier>1 && p.form!=='pearl' ? 'eye' : 'pearl'; eye.open=0;
@@ -747,7 +777,7 @@ function shatter(){
   { const W=WORLDS[world], nx=WORLDS[world+1];
     $('stage').innerHTML='HATCHED<small>'+(W.hit?'the whole song is open':'the pearl is out')+(nx?' · level '+(world+2)+' is unlocked':' · that was the last egg')+'</small>'; }
   $('stage').classList.add('show'); clearTimeout(unlock._t); unlock._t=setTimeout(()=>$('stage').classList.remove('show'),5500);
-  save(); levelUI(); refreshHint();
+  save(); levelUI(); refreshHint(); { const nb=document.querySelector("#worlds .glow"); if(nb) try{ nb.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"}); }catch(e){} }
 }
 const eye = { lx:0, ly:0, tx:0, ty:0, bt:-1, nextBlink:3, nextSac:0, open:0, pupil:.36, stare:0, flinch:0, lastSn:-9, icx:0, icy:0, pr:0, mouse:null,
   veins:(()=>{ const r=rng(77), o=[]; for(let i=0;i<14;i++){ const a=r()*6.283; o.push({a, len:.25+r()*.4, bend:(r()-.5)*.5, fork:.4+r()*.4, fa:(r()-.5)*1.1}); } return o; })(),
@@ -837,7 +867,7 @@ function setForm(f){ formNow=f; eye.open=0; eye.bt=-1; burst(P.cx,P.cy,reduceMot
 function frame(now){
   requestAnimationFrame(frame);
   if(P.w<40||P.h<40) return;
-  const dt=Math.min(.05,(now-last)/1000); last=now; T+=dt;
+  const dt=Math.min(.05,(now-last)/1000); last=now; T+=dt; hintTick();
   // fire scheduled visual events
   if(ac){ const ct=ac.currentTime; for(let i=visQ.length-1;i>=0;i--){ const e=visQ[i]; if(e.t<=ct){ visQ.splice(i,1);
       if(e.k==='chop'){ chops[e.i].f=1; glitch=Math.max(glitch,.6); newTears(); continue; }
@@ -1019,7 +1049,7 @@ function frame(now){
     else for(const c of chops){ c.r=0; c.p=0; }
   }
   // ghost finger: shows the next gesture until you have done it yourself
-  if(ptrs.size===0 && !dreaming){ const l = ready ? lesson() : (guide ? LESSONS[0] : null);
+  if(ptrs.size===0 && !dreaming){ const l = hintL || (ready ? lesson() : (guide ? LESSONS[0] : null));
     if(l && (ready || !loading)){
       const dark={x:clamp(cx-P.R*1.05,34,P.w-34), y:Math.min(P.h-150,P.cy+P.R*1.95)}, mo=sats[Math.max(0,stage-1)];
       const ph=(T%2.4)/2.4; let gx,gy,press=0,rings=0;
@@ -1033,6 +1063,8 @@ function frame(now){
       else if(l.id==='moonHold' && mo.r){ gx=mo.x; gy=mo.y; press=ph>.15&&ph<.85?1:0; rings=press; }
       else if(l.id==='band' && bands[1].r){ gx=bands[1].x; gy=bands[1].y; press = ph<.5 ? 0 : ph<.62 ? 1 : 0; }
       else if(l.id==='chop' && chops[2].r){ gx=chops[2].x; gy=chops[2].y; press = ph<.5 ? 0 : ph<.62 ? 1 : 0; }
+      if(hintL){ const onPearl = gx==null || ['tap','fill','pitch','stroke','hold'].includes(l.id), hx=onPearl?cx:gx, hy=onPearl?cy:gy, hr=onPearl?P.R*1.22:Math.max(30,P.R*.3), pu=.5+.5*Math.sin(T*6);
+        if(l.id!=='world' && l.id!=='form' && l.id!=='free'){ g.globalCompositeOperation='source-over'; g.strokeStyle=`rgba(255,255,255,${(.45+.5*pu).toFixed(3)})`; g.lineWidth=3+3*pu; g.setLineDash([10,8]); g.lineDashOffset=-T*30; g.beginPath(); g.arc(hx,hy,hr+pu*6,0,6.283); g.stroke(); g.setLineDash([]); g.globalCompositeOperation='lighter'; } }
       if(gx!=null){
         g.globalCompositeOperation='source-over';
         const fr=Math.max(15,P.R*.115)*(press?.82:1.12), fa=press?1:.8;
@@ -1225,7 +1257,7 @@ function setDream(d){
   b.addEventListener('dblclick',()=>{ if(!ready) return; tempoMul=1; apply(); settle(); }); }
 if(saved && saved.tempoMul>=.6 && saved.tempoMul<=1.3) tempoMul=saved.tempoMul;
 setWorld(saved && WORLDS[saved.world] && isOpen(saved.world) ? saved.world : 0, true); levelUI();
-window.__pearl = { get stage(){return stage}, get knocks(){return knocks}, get eyes(){return peeps.length}, feed, get ready(){return ready}, P,
+window.__pearl = { get stage(){return stage}, get knocks(){return knocks}, get eyes(){return peeps.length}, feed, get ready(){return ready}, P, hint:{ show:showHint, get on(){return !!hintL}, due(){ progAt=performance.now()-HINT_WAIT-1; } },
   // for testing: jump to level i (0-based) as an egg with st sounds awake (7 = hatched), tier t
   egg(i,st=1,t=1,g=false){ save(); for(let k=0;k<i;k++){ const n=WORLDS[k].name; if(!(prog[n]&&prog[n].stage>=7)) prog[n]={stage:7,tier:1}; } prog[WORLDS[i].name]={stage:st,tier:t,gold:g}; const w=world; world=-1; world=w; setWorld(i); if(g) gold=true; } };
 </script>
